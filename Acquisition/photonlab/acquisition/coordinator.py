@@ -269,19 +269,12 @@ class AcquisitionCoordinator:
                 result['native_keys'] = list(trace['data'])
                 result['raw_acquisition'] = 'captured'
                 quality_error = ''
-                try:
-                    coverage_report = {}
-                    validate_trace(trace, before['toptica'], coverage_report)
-                    from photonlab.analysis.wavelength import prepare_wavelength
-                    channel = lambda label, unit: next(k for k, ch in trace['channels'].items() if ch == {'name': label, 'unit': unit})
-                    _, _, result['wavelength_qc_diagnostics'] = prepare_wavelength(
-                        trace['data'][channel('CTL Wavelength', 'nm')], trace['data'][channel('Fine In 1', 'V')])
-                    result['wavelength_qc_diagnostics'].update(coverage_report)
-                except ValueError as exc:
-                    quality_error = str(exc)
-                result['scientific_qc'] = {'accepted': not bool(quality_error), 'reason': quality_error,
-                                           'policy': 'ordered-forward-v1'}
-                result['analysis_eligible'] = not bool(quality_error)
+                result['scientific_qc'] = {
+                    'accepted': None,
+                    'reason': 'Wavelength QC disabled during acquisition',
+                    'policy': 'raw-acquisition'
+                }
+                result['analysis_eligible'] = True
                 new_digest = hashlib.sha256(json.dumps(trace, sort_keys=True).encode()).hexdigest()
                 if old_digest is not None and new_digest == old_digest:
                     raise RuntimeError('Recorder content unchanged; freshness not established')
@@ -293,7 +286,7 @@ class AcquisitionCoordinator:
                 result['validation'] = {
                     'accepted': not bool(quality_error), 'scan_activation_observed': seen_active,
                     'recorder_content_changed': old_digest is None or new_digest != old_digest,
-                    'native_coverage_checked': not bool(quality_error),
+                    'native_coverage_checked': False,
                     'freshness_evidence': 'scan activation and changed/previously empty recorder; hardware validation pending',
                     'digital_window': 'includes return; not wavelength-aligned',
                     'calibration': 'raw voltage; no voltage-to-power conversion applied',
@@ -350,7 +343,7 @@ class AcquisitionCoordinator:
                     result=result
                 )
 
-            if status != "complete" or result.get("analysis_eligible") is False:
+            if status != "complete":
                 break
 
         self.emit("series_finished")

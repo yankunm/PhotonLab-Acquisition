@@ -1,7 +1,7 @@
 param([string]$DesktopPath)
 $ErrorActionPreference = 'Stop'
 $desktop = if ($DesktopPath) { [IO.Path]::GetFullPath($DesktopPath) } else { [Environment]::GetFolderPath('Desktop') }
-$path = Join-Path $desktop 'PhotonLab Acquisition v0.5-dev.lnk'
+$path = Join-Path $desktop 'PhotonLab Acquisition v0.6-dev.lnk'
 if (Test-Path -LiteralPath $path) { throw 'Versioned shortcut already exists; nothing overwritten.' }
 $shell = New-Object -ComObject WScript.Shell
 $shortcut = $shell.CreateShortcut($path)

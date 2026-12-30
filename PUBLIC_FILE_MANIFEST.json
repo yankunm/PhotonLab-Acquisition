@@ -1,6 +1,6 @@
 {
-  "release": "v0.5-dev",
-  "build_stage": "reviewed release source; application bytes unchanged from validated candidate",
+  "release": "v0.6-dev",
+  "build_stage": "Development hotfix; syntax validated; hardware validation pending",
   "files": [
     {
       "path": ".gitattributes",
@@ -100,7 +100,7 @@
     {
       "path": "Acquisition/build_standalone.ps1",
       "size": 1651,
-      "sha256": "bd5589b644bcea9fe9637cfd378a4b99627e18177a11fd2972bd425516869dc8"
+      "sha256": "1f0dda87d648927abedd5d6eaa0d53b8a7908e378844d4025735dbe53744b2e2"
     },
     {
       "path": "Acquisition/config.example.json",
@@ -110,7 +110,7 @@
     {
       "path": "Acquisition/create-shortcut.ps1",
       "size": 702,
-      "sha256": "e6773b85428ee1755512eeae9efd621a988204a3969105d65e327bdb76815e47"
+      "sha256": "e29b1c44ce0ceea0aa311ab49344364acdd19b3bf51c0c73008a046d06c14643"
     },
     {
       "path": "Acquisition/doctor.py",
@@ -135,7 +135,7 @@
     {
       "path": "Acquisition/photonlab/__init__.py",
       "size": 25,
-      "sha256": "69334c12ad7249f0b5c9f35237e0d1141db3143891e060c0a899d18f5d71cc50"
+      "sha256": "770bab969dba94fbbf1dd2eb0e32332e293ae556c89848151311abcee8b0c5f5"
     },
     {
       "path": "Acquisition/photonlab/acquisition/__init__.py",
@@ -144,8 +144,8 @@
     },
     {
       "path": "Acquisition/photonlab/acquisition/coordinator.py",
-      "size": 13897,
-      "sha256": "453062c1a5000b34ef7da32770b2f6b42ebc5bb6e1bfe7b7cbf087c1d5a2d746"
+      "size": 13130,
+      "sha256": "19da9e7ed4439583b817af25b515e0d482ef623c2c4305ffabd4acf17dedf78b"
     },
     {
       "path": "Acquisition/photonlab/acquisition/monitor.py",
@@ -219,8 +219,8 @@
     },
     {
       "path": "Acquisition/photonlab/gui/controller.py",
-      "size": 38138,
-      "sha256": "8479dd2178c1709cf92100c66f05af004bddeb608214bb945fd3c6e95e07e7dd"
+      "size": 38145,
+      "sha256": "f784f7b8aba71f671fb68cd0b9c98cf536e32ec909c33cb5e26ce5d566409397"
     },
     {
       "path": "Acquisition/photonlab/gui/instrument_panel.py",
@@ -230,7 +230,7 @@
     {
       "path": "Acquisition/photonlab/gui/main_window.py",
       "size": 29998,
-      "sha256": "d4edd774f3fc5edda144ec5e5d8fb5924a4237e104bb543276952b40cf7d5750"
+      "sha256": "9cea8043e2f2a0705bc9db28b80e592c31542b3cd3884571448a6e691c451099"
     },
     {
       "path": "Acquisition/photonlab/gui/overlays.py",
@@ -249,8 +249,8 @@
     },
     {
       "path": "Acquisition/photonlab/gui/v3_features.py",
-      "size": 26390,
-      "sha256": "936208ae27670f205bb807aaf869dea3292217c02a1abe29912d18b4e9dc24e3"
+      "size": 26389,
+      "sha256": "f4971becc7cc20cd5545c66d090184b2a0748e886e132275aac3dac9224441c2"
     },
     {
       "path": "Acquisition/photonlab/gui/v4_features.py",

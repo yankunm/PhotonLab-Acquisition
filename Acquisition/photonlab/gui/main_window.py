@@ -46,7 +46,7 @@ class MainWindow(V4Features, V3Features, QtWidgets.QMainWindow):
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle("PhotonLab Acquisition v0.5-dev — laboratory validation required")
+        self.setWindowTitle("PhotonLab Acquisition v0.6-dev — laboratory validation required")
         self.resize(1450, 900)
 
         self.bridge = EventBridge()

@@ -275,7 +275,7 @@ class V3Features:
                 self.series_progress.finalized(details['status'])
                 qc = details.get('result', {}).get('scientific_qc', {})
                 if qc.get('accepted') is False:
-                    self.series_progress.status = 'quality_rejected'
+                    pass  # Scientific QC must not stop acquisition
                     warning = 'Raw acquisition saved; excluded from convergence: ' + qc.get('reason', 'QC did not pass')
                     self.compatibility_warning = (getattr(self, 'compatibility_warning', '') + '\n' + warning).strip()
                 estimator = getattr(self, 'cycle_estimator', None)

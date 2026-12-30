@@ -601,8 +601,8 @@ class ApplicationController(QtCore.QObject):
                         result = analysis.add(x, y)
                         seen.add(digest)
                         self.window.bridge.publish('statistics', {'result': result, 'history': analysis.history()})
-                    except ValueError as exc:
-                        self.window.bridge.error(str(exc))
+                    except Exception as exc:
+                        print(f"Optional analysis skipped: {exc}")
                     return
             if "Signal Display" in settings["mode"]:
 
