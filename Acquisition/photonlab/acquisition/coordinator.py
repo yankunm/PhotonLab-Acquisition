@@ -1,8 +1,10 @@
 ﻿import time
 from threading import Event
+import math
 import hashlib
 import json
 from photonlab.storage.history import validate_trace, stable_settings
+from photonlab.analysis.uncertainty import observed_motion_intervals
 
 from .recorder import ContinuousRecorder
 from .settling import wait_until_stable
@@ -80,6 +82,10 @@ class AcquisitionCoordinator:
                 break
 
             initial = laser.call("scan_status")
+            if initial['state-txt'].strip().lower() != 'disabled' or initial.get('continuous-mode') or initial.get('value-unit') != 'nm':
+                raise RuntimeError('Expected idle, single wavelength-scan mode before initialization')
+            if any(not math.isfinite(float(initial[key])) for key in ('scan-begin', 'scan-end', 'duration')) or float(initial['duration']) <= 0:
+                raise ValueError('Invalid actual scan timing or wavelength range')
 
             target = float(initial["scan-begin"])
 
@@ -97,12 +103,17 @@ class AcquisitionCoordinator:
                 break
 
             before = self.snapshot()
+            if any(values.get('simulation', False) is True for values in before.values()):
+                self.store.context['simulation'] = True
             if self.compatibility and stable_settings(before) != self.compatibility['settings']:
                 raise RuntimeError('Instrument settings changed after confirmation')
             old_digest = None
             if initial.get('recorded_samples', 0) > 0:
                 old_trace = laser.call('read_wide_scan', timeout=60)
                 old_digest = hashlib.sha256(json.dumps(old_trace, sort_keys=True).encode()).hexdigest()
+
+            if self.stop_requested.is_set():
+                break
 
             number = self.store.reserve({
                 "mode": "wide_scan",
@@ -125,6 +136,12 @@ class AcquisitionCoordinator:
                     repetition=index + 1,
                     total=repetitions
                 )
+                if self.abort_requested.is_set():
+                    raise InterruptedError('Aborted before scan initialization')
+                if self.stop_requested.is_set():
+                    status = 'incomplete'
+                    result['reason'] = 'Gracefully stopped before scan start'
+                    break
 
                 for name, worker in self.workers.items():
 
@@ -150,9 +167,15 @@ class AcquisitionCoordinator:
 
                 if self.abort_requested.is_set():
                     raise InterruptedError("Aborted")
+                if self.stop_requested.is_set():
+                    status = 'incomplete'
+                    result['reason'] = 'Gracefully stopped before scan start'
+                    break
 
                 scan_attempted = True
                 result["scan_command_time"] = time.time()
+                result['scan_command_monotonic_s'] = time.monotonic()
+                result['observed_scan_states'] = []
 
                 laser.call(
                     "start_scan",
@@ -182,9 +205,12 @@ class AcquisitionCoordinator:
                     if time.monotonic() - started > timeout:
                         raise TimeoutError("Scan timed out")
 
+                    read_started = time.time()
                     state = laser.call(
                         "scan_status", timeout=5
                     )
+                    result['observed_scan_states'].append(dict(read_started_unix_s=read_started,
+                        read_finished_unix_s=time.time(), host_monotonic_s=time.monotonic(), status=state))
 
                     self.emit("scan_progress", **state)
 
@@ -220,9 +246,11 @@ class AcquisitionCoordinator:
                             result[name]["error"]
                         )
 
+                result['native_retrieval_started_unix_s'] = time.time()
                 trace = laser.call(
                     "read_wide_scan", timeout=60
                 )
+                result['native_retrieval_finished_unix_s'] = time.time()
 
                 path = self.store.save_trace(
                     number,
@@ -242,6 +270,7 @@ class AcquisitionCoordinator:
                     raise RuntimeError('Recorder content unchanged; freshness not established')
 
                 result["settings_after"] = self.snapshot()
+                result['motion_hints'] = observed_motion_intervals(result['observed_scan_states'], initial['scan-begin'], initial['scan-end'])
                 if stable_settings(result['settings_after']) != stable_settings(before):
                     raise RuntimeError('Instrument settings changed during acquisition')
                 result['validation'] = {

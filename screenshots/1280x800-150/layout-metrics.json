@@ -1,0 +1,12 @@
+{
+  "requested_size": [
+    "1280",
+    "800"
+  ],
+  "actual_size": [
+    1280,
+    800
+  ],
+  "device_pixel_ratio": 1.5,
+  "top_scroll_height": 320
+}

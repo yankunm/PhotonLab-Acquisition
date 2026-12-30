@@ -1,0 +1,554 @@
+{
+  "monitor_seconds": 300.0,
+  "monitoring_period_s": 0.02,
+  "samples": [
+    {
+      "elapsed_s": 0.030999999988125637,
+      "rss_mib": 119.296875,
+      "handles": 629,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 1,
+      "pending_live_events": 3
+    },
+    {
+      "elapsed_s": 5.046999999991385,
+      "rss_mib": 118.87109375,
+      "handles": 647,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 167,
+      "pending_live_events": 1
+    },
+    {
+      "elapsed_s": 10.046999999991385,
+      "rss_mib": 119.16796875,
+      "handles": 648,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 331,
+      "pending_live_events": 3
+    },
+    {
+      "elapsed_s": 15.062999999994645,
+      "rss_mib": 119.4453125,
+      "handles": 648,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 495,
+      "pending_live_events": 2
+    },
+    {
+      "elapsed_s": 20.062999999994645,
+      "rss_mib": 119.61328125,
+      "handles": 647,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 665,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 25.062999999994645,
+      "rss_mib": 119.98828125,
+      "handles": 647,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 835,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 30.062999999994645,
+      "rss_mib": 120.46484375,
+      "handles": 649,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 1001,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 35.062999999994645,
+      "rss_mib": 121.33203125,
+      "handles": 649,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 1173,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 40.062999999994645,
+      "rss_mib": 121.125,
+      "handles": 649,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 1342,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 45.07799999997951,
+      "rss_mib": 121.140625,
+      "handles": 649,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 1508,
+      "pending_live_events": 1
+    },
+    {
+      "elapsed_s": 50.07799999997951,
+      "rss_mib": 121.1875,
+      "handles": 649,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 1678,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 55.07799999997951,
+      "rss_mib": 121.16015625,
+      "handles": 649,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 1846,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 60.09399999998277,
+      "rss_mib": 121.3515625,
+      "handles": 650,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 2017,
+      "pending_live_events": 3
+    },
+    {
+      "elapsed_s": 65.125,
+      "rss_mib": 121.15234375,
+      "handles": 650,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 2176,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 70.14099999997416,
+      "rss_mib": 121.29296875,
+      "handles": 650,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 2341,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 75.14099999997416,
+      "rss_mib": 119.62109375,
+      "handles": 650,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 2502,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 80.14099999997416,
+      "rss_mib": 112.1171875,
+      "handles": 650,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 2661,
+      "pending_live_events": 3
+    },
+    {
+      "elapsed_s": 85.14099999997416,
+      "rss_mib": 103.5078125,
+      "handles": 650,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 2828,
+      "pending_live_events": 3
+    },
+    {
+      "elapsed_s": 90.14099999997416,
+      "rss_mib": 96.75,
+      "handles": 650,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 2996,
+      "pending_live_events": 3
+    },
+    {
+      "elapsed_s": 95.14099999997416,
+      "rss_mib": 88.765625,
+      "handles": 650,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 3161,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 100.15599999998813,
+      "rss_mib": 82.49609375,
+      "handles": 650,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 3329,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 105.15599999998813,
+      "rss_mib": 76.69921875,
+      "handles": 650,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 3493,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 110.15599999998813,
+      "rss_mib": 75.2109375,
+      "handles": 650,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 3659,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 115.15599999998813,
+      "rss_mib": 74.60546875,
+      "handles": 651,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 3823,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 120.15599999998813,
+      "rss_mib": 74.30859375,
+      "handles": 650,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 3990,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 125.15599999998813,
+      "rss_mib": 74.22265625,
+      "handles": 650,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 4158,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 130.15599999998813,
+      "rss_mib": 73.30078125,
+      "handles": 650,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 4324,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 135.15599999998813,
+      "rss_mib": 74.015625,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 4484,
+      "pending_live_events": 3
+    },
+    {
+      "elapsed_s": 140.18799999999464,
+      "rss_mib": 73.5234375,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 4659,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 145.18799999999464,
+      "rss_mib": 72.4453125,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 4821,
+      "pending_live_events": 3
+    },
+    {
+      "elapsed_s": 150.18799999999464,
+      "rss_mib": 69.08984375,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 4983,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 155.2029999999795,
+      "rss_mib": 68.953125,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 5148,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 160.2029999999795,
+      "rss_mib": 68.453125,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 5314,
+      "pending_live_events": 3
+    },
+    {
+      "elapsed_s": 165.2029999999795,
+      "rss_mib": 68.76953125,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 5477,
+      "pending_live_events": 3
+    },
+    {
+      "elapsed_s": 170.2029999999795,
+      "rss_mib": 69.0703125,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 5647,
+      "pending_live_events": 1
+    },
+    {
+      "elapsed_s": 175.2029999999795,
+      "rss_mib": 68.98828125,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 5814,
+      "pending_live_events": 3
+    },
+    {
+      "elapsed_s": 180.2029999999795,
+      "rss_mib": 69.125,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 5981,
+      "pending_live_events": 3
+    },
+    {
+      "elapsed_s": 185.2029999999795,
+      "rss_mib": 69.30859375,
+      "handles": 647,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 6152,
+      "pending_live_events": 1
+    },
+    {
+      "elapsed_s": 190.2029999999795,
+      "rss_mib": 69.0859375,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 6317,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 195.2029999999795,
+      "rss_mib": 69.1953125,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 6478,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 200.21899999998277,
+      "rss_mib": 69.03125,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 6641,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 205.21899999998277,
+      "rss_mib": 68.7265625,
+      "handles": 647,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 6802,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 210.23499999998603,
+      "rss_mib": 68.453125,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 6969,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 215.23499999998603,
+      "rss_mib": 67.875,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 7131,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 220.26599999997416,
+      "rss_mib": 67.65234375,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 7287,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 225.26599999997416,
+      "rss_mib": 67.77734375,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 7449,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 230.26599999997416,
+      "rss_mib": 67.9765625,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 7610,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 235.26599999997416,
+      "rss_mib": 67.69140625,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 7771,
+      "pending_live_events": 3
+    },
+    {
+      "elapsed_s": 240.28099999998813,
+      "rss_mib": 67.76171875,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 7931,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 245.29699999999139,
+      "rss_mib": 68.1796875,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 8093,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 250.29699999999139,
+      "rss_mib": 68.2578125,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 8257,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 255.31299999999464,
+      "rss_mib": 67.98828125,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 8421,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 260.31299999999464,
+      "rss_mib": 67.67578125,
+      "handles": 647,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 8584,
+      "pending_live_events": 2
+    },
+    {
+      "elapsed_s": 265.3279999999795,
+      "rss_mib": 67.91796875,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 8749,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 270.3279999999795,
+      "rss_mib": 67.87109375,
+      "handles": 647,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 8909,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 275.3279999999795,
+      "rss_mib": 67.83203125,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 9071,
+      "pending_live_events": 1
+    },
+    {
+      "elapsed_s": 280.35999999998603,
+      "rss_mib": 68.54296875,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 9232,
+      "pending_live_events": 0
+    },
+    {
+      "elapsed_s": 285.375,
+      "rss_mib": 68.5234375,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 9388,
+      "pending_live_events": 3
+    },
+    {
+      "elapsed_s": 290.39099999997416,
+      "rss_mib": 68.37890625,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 9547,
+      "pending_live_events": 1
+    },
+    {
+      "elapsed_s": 295.39099999997416,
+      "rss_mib": 68.4296875,
+      "handles": 646,
+      "python_threads": 4,
+      "scope_curves": 1,
+      "power_buffer": 9697,
+      "pending_live_events": 0
+    }
+  ],
+  "monitor_calls": 40100,
+  "no_monitor_writes_scans_or_experimental_files": true,
+  "finalized_combined_scans": 20,
+  "scan_series_seconds": 11.60999999998603,
+  "python_threads_before": 1,
+  "python_threads_after": 1,
+  "final_handles": 635,
+  "note": "Finite synthetic soak, not a proof against all long-term leaks or real-device faults. RSS includes Qt caches and simulation command logging. All data used temporary directories."
+}

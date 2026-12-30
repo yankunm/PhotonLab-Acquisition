@@ -8,6 +8,7 @@ from PyQt5 import QtCore, QtWidgets
 from photonlab.local_config import get_config, save_preferences
 from photonlab.acquisition.progress import hms
 from .button_styles import style_button
+from .plotting import plot_native, band_envelope, render_overlays
 
 
 class V3Features:
@@ -152,7 +153,10 @@ class V3Features:
             folders.append(folders[-1])
         for widget, folder in zip((self.experiment, self.subcategory, self.measurement), folders):
             try:
-                values = sorted(p.name for p in folder.iterdir() if p.is_dir()) if folder.is_dir() else []
+                base = root.resolve()
+                resolved = folder.resolve()
+                inside = resolved == base or base in resolved.parents
+                values = sorted(p.name for p in folder.iterdir() if p.is_dir()) if inside and folder.is_dir() else []
             except OSError:
                 values = []
             completer = QtWidgets.QCompleter(values, widget)
@@ -173,6 +177,7 @@ class V3Features:
         self.repetitions.setEnabled(not monitor and self.mode.isEnabled())
         if hasattr(self, 'spectrum'):
             self.spectrum.clear()
+            self._monitor_configuration = None
             self.spectrum.setTitle('TOPTICA Signal Display' if 'Signal Display' in self.mode.currentText() or monitor else 'Completed TOPTICA spectra')
             if 'Wide Scan' in self.mode.currentText():
                 self.spectrum.setLabel('bottom', 'Actual wavelength', units='nm')
@@ -182,7 +187,7 @@ class V3Features:
 
     def update_counts(self):
         completed = self.series_progress.completed if self.series_progress else getattr(self, 'completed_new', 0)
-        self.counts.setText(f'Existing compatible: {self.history_count} | Requested new: {self.repetitions.value()} | '
+        self.counts.setText(f'Discovered: {getattr(self, "history_discovered", self.history_count + self.exclusion_count)} | Existing compatible: {self.history_count} | Requested new: {self.repetitions.value()} | '
                             f'Completed new: {completed} | Combined compatible: '
                             f'{self.last_statistics[0]["count"] if self.last_statistics else self.history_count} | Excluded: {self.exclusion_count}')
 
@@ -202,6 +207,8 @@ class V3Features:
     def redraw_statistics(self, *args):
         if not self.last_statistics:
             return
+        if hasattr(self, 'show_overlays') and self.tabs.currentIndex() != 1:
+            return
         result, history = self.last_statistics
         for plot in (self.stats_spectrum, self.relative_plot, self.coverage_plot):
             plot.clear()
@@ -209,20 +216,25 @@ class V3Features:
             self.stats_summary.setText('No compatible sweeps')
             return
         x, mean = result['wavelength'], result['mean']
-        for sweep in result['spectra']:
-            self.stats_spectrum.plot(x, sweep, pen=pg.mkPen(100, 160, 230, 65))
+        native = result.get('native_sweeps', tuple((x, sweep) for sweep in result['spectra']))
+        render_overlays(self, native, not hasattr(self, 'show_overlays') or self.show_overlays.isChecked())
         for field, enabled, color in [('std', self.show_sd.isChecked(), (100, 160, 230, 40)),
                                       ('ci95', self.show_ci.isChecked(), (80, 200, 120, 65))]:
             if enabled and field in result:
                 # Transparent pens retain curve paths in pyqtgraph 0.13.7;
                 # pen=None hides the curves and produces an empty fill path.
                 invisible = pg.mkPen(0, 0, 0, 0)
-                low = self.stats_spectrum.plot(x, mean - result[field], pen=invisible)
-                high = self.stats_spectrum.plot(x, mean + result[field], pen=invisible)
+                band_x, band_low, band_high = band_envelope(x, mean - result[field], mean + result[field])
+                low = self.stats_spectrum.plot(band_x, band_low, pen=invisible)
+                high = self.stats_spectrum.plot(band_x, band_high, pen=invisible)
                 self.stats_spectrum.addItem(pg.FillBetweenItem(low, high, brush=pg.mkBrush(*color)), ignoreBounds=True)
-        self.stats_spectrum.plot(x, mean, pen=pg.mkPen('#50c878', width=3))
+        if not hasattr(self, 'show_mean') or self.show_mean.isChecked():
+            plot_native(self.stats_spectrum, x, mean, pen=pg.mkPen('#50c878', width=3), name='Mean')
+        if self.roi_enabled.isChecked():
+            region = pg.LinearRegionItem((self.roi_low.value(), self.roi_high.value()), movable=False, brush=pg.mkBrush(100, 160, 230, 18))
+            self.stats_spectrum.addItem(region, ignoreBounds=True)
         if 'relative_ci95' in result:
-            self.relative_plot.plot(x, 100 * result['relative_ci95'], pen=pg.mkPen('#64a0e6', width=2))
+            plot_native(self.relative_plot, x, 100 * result['relative_ci95'], pen=pg.mkPen('#64a0e6', width=2))
         self.relative_plot.addItem(pg.InfiniteLine(pos=self.relative_threshold.value(), angle=0, pen='#50c878'))
         self.coverage_plot.plot(history[0], 100 * np.asarray(history[1]), pen=pg.mkPen('#50c878', width=2), symbol='o')
         self.coverage_plot.addItem(pg.InfiniteLine(pos=self.coverage_threshold.value(), angle=0, pen='#64a0e6'))
@@ -236,10 +248,12 @@ class V3Features:
         if event == 'statistics':
             self.last_statistics = details['result'], details['history']
             self.redraw_statistics()
-            self.convergence.setText(self.stats_summary.text())
+            coverage = details['result'].get('coverage')
+            self.convergence.setText(f"N = {details['result']['count']} | Coverage: {'N/A' if coverage is None else format(coverage, '.2%')} | Converged: {details['result']['converged']}")
             self.update_counts()
         elif event == 'history':
             self.history_count = details['count']
+            self.history_discovered = details['count'] + len(details['excluded'])
             self.exclusion_count = len(details['excluded'])
             self.excluded_details.setPlainText('\n'.join(f"{p['path']}: {p['reason']}" for p in details['excluded']))
             self.update_counts()
@@ -252,23 +266,32 @@ class V3Features:
                 self.update_counts()
         elif event == 'monitor_sample':
             row = details['data']
+            import time
+            from .v4_features import quantity
+            self.monitor_last_seen[details['instrument']] = details.get('received_monotonic', time.monotonic())
             if 'power_W' in row:
                 value = row['power_W']
-                factor, unit = (1e9, 'nW') if abs(value) < 1e-6 else ((1e6, 'µW') if abs(value) < .001 else ((1e3, 'mW') if abs(value) < 1 else (1, 'W')))
-                self.monitor_readout.setText(f'Optical power: {value * factor:.6g} {unit}')
-                self._monitor_current = f"{row.get('current_A', float('nan')):.6g} A"
+                self.monitor_readout.setText('Optical power: ' + quantity(value))
+                self._monitor_current = quantity(row.get('current_A'), 'A')
+                self._monitor_quality = row.get('measurement_quality', 'quality register unsupported')
+                if row.get('power_driver_overflow_warning'):
+                    self._monitor_quality = 'Driver overflow warning | ' + self._monitor_quality
                 self.handle_event('sample', {'data': dict(row, unix_timestamp=row.get('power_timestamp', __import__('time').time()))})
             if 'wavelength_actual_nm' in row:
                 self._monitor_wavelength = f"{row['wavelength_actual_nm']:.6f} / {row['wavelength_set_nm']:.6f} nm"
             self.monitor_details.setText(f"Current: {getattr(self, '_monitor_current', 'unavailable')} | "
-                                         f"Actual / set wavelength: {getattr(self, '_monitor_wavelength', 'unavailable')} | Saturation: unsupported")
+                                         f"Actual / set wavelength: {getattr(self, '_monitor_wavelength', 'unavailable')} | {getattr(self, '_monitor_quality', 'quality register unsupported')} | Saturation: unsupported")
         elif event == 'monitor_scope':
             trace = details['trace']
             self.monitor_channels.setText('Signal Display: ' + ' | '.join(
                 f"{channel['name']}: {trace['data'][key][-1]:.6g} {channel['unit']}"
                 for key, channel in trace['channels'].items()
                 if key != 'x' and len(trace['data'].get(key, []))))
-            self.spectrum.clear()
+            configuration = tuple((key, tuple(channel.items())) for key, channel in trace['channels'].items())
+            if getattr(self, '_monitor_configuration', None) != configuration:
+                self.spectrum.clear()
+                self._monitor_curves = {}
+                self._monitor_configuration = configuration
             x = trace['channels']['x']
             self.spectrum.setLabel('bottom', x['name'], units=x['unit'])
             for key, color in [('y', '#64a0e6'), ('Y', '#50c878')]:
@@ -277,12 +300,20 @@ class V3Features:
                     # Differing units must not share a numerical axis.
                     if key == 'Y' and channel['unit'] != trace['channels']['y']['unit']:
                         continue
-                    self.spectrum.plot(trace['data']['x'], trace['data'][key], pen=color)
+                    if key not in self._monitor_curves:
+                        self._monitor_curves[key] = self.spectrum.plot(pen=color)
+                    self._monitor_curves[key].setData(trace['data']['x'], trace['data'][key])
             ch = trace['channels']['y']
             self.spectrum.setLabel('left', ch['name'], units=ch['unit'])
             self.spectrum.setTitle('Signal Display | ' + ' | '.join(f"{c['name']} ({c['unit']})" for c in trace['channels'].values()))
 
     def completion_popup(self, status, state, coverage):
+        previous = getattr(self, 'completion_dialog', None)
+        if previous is not None:
+            try:
+                previous.close()
+            except RuntimeError:
+                pass
         dialog = QtWidgets.QDialog(self)
         dialog.setWindowTitle('Acquisition completed')
         dialog.setStyleSheet('QDialog {background: white;} QLabel {background: transparent;}')
@@ -293,11 +324,22 @@ class V3Features:
         heading.setStyleSheet('font-size: 22px; font-weight: 600; color: #243247;')
         layout.addWidget(heading)
         text = QtWidgets.QLabel(f"Final status: {status}\nRequested: {state['requested']} | Completed: {state['completed']}\n"
+                               f"Existing compatible: {self.history_count} | Total compatible: {self.last_statistics[0]['count'] if self.last_statistics else self.history_count}\n"
                                f"Elapsed: {hms(state['elapsed'])}\nOutput: {self.folder.text()}\nConvergence coverage: {coverage}")
         text.setTextFormat(QtCore.Qt.PlainText)
         text.setTextInteractionFlags(QtCore.Qt.TextSelectableByMouse)
         text.setWordWrap(True)
         layout.addWidget(text)
+        warnings = [getattr(self, 'compatibility_warning', '')]
+        if status != 'failed':
+            warnings.append(getattr(self, 'last_error', ''))
+        warnings = list(dict.fromkeys(value for value in warnings if value))
+        if warnings:
+            warning_label = QtWidgets.QLabel('Warnings:\n' + '\n'.join(warnings))
+            warning_label.setTextFormat(QtCore.Qt.PlainText)
+            warning_label.setWordWrap(True)
+            warning_label.setStyleSheet('color: #946200;')
+            layout.addWidget(warning_label)
         if status == 'failed' and getattr(self, 'last_error', ''):
             error = QtWidgets.QLabel(self.last_error)
             error.setTextFormat(QtCore.Qt.PlainText)
@@ -308,6 +350,20 @@ class V3Features:
         style_button(dismiss, 'go' if status == 'successful' else 'stop')
         dismiss.clicked.connect(dialog.accept)
         layout.addWidget(dismiss)
+        actions = QtWidgets.QHBoxLayout()
+        open_folder = QtWidgets.QPushButton('Open output folder')
+        view_convergence = QtWidgets.QPushButton('View convergence')
+        output = self.folder.text()
+        open_folder.setEnabled(bool(output) and Path(output).is_dir())
+        def reveal():
+            from PyQt5.QtGui import QDesktopServices
+            QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(output))
+        open_folder.clicked.connect(reveal)
+        view_convergence.clicked.connect(lambda: self.tabs.setCurrentIndex(1))
+        for button in (open_folder, view_convergence):
+            style_button(button, 'neutral')
+            actions.addWidget(button)
+        layout.addLayout(actions)
         dialog.setAttribute(QtCore.Qt.WA_DeleteOnClose)
         dialog.setMinimumWidth(540)
         self.completion_dialog = dialog

@@ -1,6 +1,7 @@
 ﻿import csv
 import time
 import os
+import math
 from threading import Thread, Event
 
 
@@ -15,7 +16,7 @@ class ContinuousRecorder:
         interval=0.1,
         on_sample=None
     ):
-        if interval <= 0:
+        if not math.isfinite(interval) or interval <= 0:
             raise ValueError("Invalid logging interval")
 
         self.worker = worker
@@ -66,16 +67,23 @@ class ContinuousRecorder:
 
                 while not self.stop_event.is_set():
                     before = time.monotonic()
+                    wall_before = time.time()
                     sample = self.worker.call(
                         "read", timeout=10
                     )
                     after = time.monotonic()
+                    wall_after = time.time()
 
                     row = {
                         "sample": self.samples + 1,
                         "elapsed_s": before - origin,
                         "read_duration_s": after - before,
-                        "unix_timestamp": time.time(),
+                        "unix_timestamp": wall_after,
+                        'read_started_unix_s': wall_before,
+                        'read_finished_unix_s': wall_after,
+                        'host_midpoint_unix_s': (wall_before + wall_after) / 2,
+                        'read_bracket_halfwidth_s': (after - before) / 2,
+                        'host_clock_discontinuity': abs((wall_after - wall_before) - (after - before)) > .1,
                         **sample
                     }
 

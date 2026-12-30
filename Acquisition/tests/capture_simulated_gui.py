@@ -22,6 +22,8 @@ def capture(destination):
     with tempfile.TemporaryDirectory() as root:
         local_config.CONFIG_DIR = Path(root)
         local_config.CONFIG_PATH = Path(root) / 'acquisition.json'
+        QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
+        QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
         app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
         for filename in ('segoeui.ttf', 'segoeuib.ttf', 'segoeuil.ttf'):
             font_path = Path(os.environ.get('WINDIR', 'C:/Windows')) / 'Fonts' / filename
@@ -35,8 +37,9 @@ def capture(destination):
                 app.setStyleSheet(node.value)
                 break
         window = MainWindow()
-        window.resize(1500, 1060)
-        window.setWindowTitle('PhotonLab Acquisition v0.3-dev — SIMULATION / SYNTHETIC DATA — hardware validation required')
+        requested = os.environ.get('PHOTONLAB_SCREENSHOT_SIZE', '1500x1060').split('x')
+        window.resize(int(requested[0]), int(requested[1]))
+        window.setWindowTitle('PhotonLab Acquisition v0.4-dev — SIMULATION / SYNTHETIC DATA — hardware validation required')
         window.data_root = Path('D:/PhotonLab-Demo')
         window.experiment.setText('Synthetic demonstration')
         window.subcategory.setText('Explicit X classification')
@@ -79,7 +82,7 @@ def capture(destination):
         window.power_plot.autoRange()
         QTest.qWait(100)
         window.grab().save(str(destination / 'acquisition-simulated.png'))
-        window.tabs.setCurrentWidget(window.stats_page)
+        window.tabs.setCurrentIndex(1)
         QTest.qWait(200)
         for plot in (window.stats_spectrum, window.relative_plot, window.coverage_plot):
             plot.autoRange()
@@ -98,7 +101,7 @@ def capture(destination):
                 dialog.reject()
         QtCore.QTimer.singleShot(100, snapshot_dialog)
         window.confirm_start()
-        window.completion_popup('nonconverged (SIMULATION)', window.series_progress.snapshot(), f"{result['coverage']:.2%}")
+        window.completion_popup('nonconverged (SIMULATION)', dict(window.series_progress.snapshot(), requested=5), f"{result['coverage']:.2%}")
         QTest.qWait(100)
         window.completion_dialog.grab().save(str(destination / 'completion-simulated.png'))
         window.completion_dialog.close()
@@ -108,12 +111,28 @@ def capture(destination):
             device = SimulatedInstrument(name)
             window.handle_v3_event('monitor_sample', {'instrument': name, 'data': device.read()})
         window.handle_v3_event('monitor_scope', {'trace': SimulatedInstrument('toptica').read_signal_display()})
+        from types import SimpleNamespace
+        from threading import Event
+        window.controller = SimpleNamespace(running=True, connected={'toptica', 'thorlabs'}, monitor_paused=Event())
+        window.set_running(True)
+        window.update_monitor_freshness()
         window.message.setText('SIMULATION — Monitor Only performs reads; no experimental files are saved')
-        window.start_button.setEnabled(True)
         QTest.qWait(100)
         window.grab().save(str(destination / 'monitor-simulated.png'))
+        from photonlab.gui.settings_dialog import SettingsDialog
+        editor = SettingsDialog(SimulatedInstrument('toptica').settings_capabilities(), window)
+        editor.setWindowTitle('SIMULATION — proposed instrument settings; no writes')
+        selected, edit, _ = editor.fields['ctl:wavelength-set']
+        selected.setChecked(True)
+        edit.setValue(1510.5)
+        editor.show()
+        QTest.qWait(100)
+        editor.grab().save(str(destination / 'instrument-settings-simulated.png'))
+        editor.reject()
+        import json
+        (destination / 'layout-metrics.json').write_text(json.dumps(dict(requested_size=requested, actual_size=[window.width(), window.height()], device_pixel_ratio=window.devicePixelRatioF(), top_scroll_height=window.top_scroll.height()), indent=2))
         window.close()
-        print('Saved five simulated GUI screenshots')
+        print('Saved six simulated GUI screenshots')
 
 
 if __name__ == '__main__':

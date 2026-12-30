@@ -18,13 +18,13 @@ class StorageTests(unittest.TestCase):
                                       dict(experiment='explicit', subcategory='X', measurement='sample'))
 
     def save(self, status='complete', expected=None):
-        store = DatasetStore(self.folder)
-        number = store.reserve({'compatibility': expected or self.expected})
+        store = DatasetStore(self.folder, context={'simulation': True})
+        number = store.reserve({'mode': 'wide_scan', 'compatibility': expected or self.expected})
         trace = self.laser.read_wide_scan()
         store.save_trace(number, 'TOPTICA_WideScan', trace)
         store.finalize(number, status, dict(native_file=f'{number}_TOPTICA_WideScan.csv',
             native_samples=101, native_channels=trace['channels'], native_keys=list(trace['data']),
-            validation={'accepted': True}))
+            validation={'accepted': True, 'scan_activation_observed': True, 'recorder_content_changed': True, 'native_coverage_checked': True}))
         return store, number
 
     def test_missing_destination_does_not_create(self):

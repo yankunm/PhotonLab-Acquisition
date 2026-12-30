@@ -4,6 +4,7 @@ from PyQt5 import QtCore, QtWidgets
 
 
 class InstrumentPanel(QtWidgets.QGroupBox):
+    edit_requested = QtCore.pyqtSignal()
 
     def __init__(self, title):
         super().__init__(title)
@@ -73,6 +74,12 @@ class InstrumentPanel(QtWidgets.QGroupBox):
         layout.addWidget(self.table)
 
         self.table.hide()
+        self.edit_button = QtWidgets.QPushButton('Edit supported settings…')
+        style_button(self.edit_button, 'neutral')
+        self.edit_button.setToolTip('Read capabilities and actual settings first. No write occurs until Apply.')
+        self.edit_button.clicked.connect(self.edit_requested.emit)
+        self.edit_button.hide()
+        layout.addWidget(self.edit_button)
 
         self.details_button.toggled.connect(
             self.toggle_details
@@ -82,6 +89,7 @@ class InstrumentPanel(QtWidgets.QGroupBox):
 
     def toggle_details(self, expanded):
         self.table.setVisible(expanded)
+        self.edit_button.setVisible(expanded)
 
         self.details_button.setArrowType(
             QtCore.Qt.DownArrow if expanded
@@ -94,6 +102,8 @@ class InstrumentPanel(QtWidgets.QGroupBox):
         self.connect_button.setEnabled(not connected)
         self.disconnect_button.setEnabled(connected)
         self.refresh_button.setEnabled(connected)
+        if hasattr(self, 'edit_button'):
+            self.edit_button.setEnabled(connected)
 
         self.status.setText(
             "Connected" if connected else "Disconnected"

@@ -11,6 +11,46 @@ class PhotonLabWindow(MainWindow):
 
     def closeEvent(self, event):
 
+        if getattr(self, '_shutdown_waiting', False):
+            if any(worker.thread.is_alive() for worker in self.controller.workers.values()):
+                event.ignore()
+                return
+            self.shutdown_timer.stop()
+            failures = [name for name, worker in self.controller.workers.items() if worker.close_error]
+            if failures and not getattr(self, '_allow_uncertain_close', False):
+                self.message.setText('Device disconnect could not be verified: ' + ', '.join(failures))
+                if not getattr(self, '_close_failure_dialog', None):
+                    from photonlab.gui.button_styles import style_button
+                    dialog = QtWidgets.QDialog(self)
+                    dialog.setWindowTitle('Disconnect verification failed')
+                    body = QtWidgets.QVBoxLayout(dialog)
+                    label = QtWidgets.QLabel('All software communication threads have ended, but the driver reported a disconnect error. '
+                                            'Closing this application does not establish a physically safe instrument state. Inspect the instruments locally.')
+                    label.setWordWrap(True)
+                    body.addWidget(label)
+                    keep = QtWidgets.QPushButton('Keep open')
+                    close = QtWidgets.QPushButton('Close application')
+                    style_button(keep, 'neutral')
+                    style_button(close, 'stop')
+                    keep.setDefault(True)
+                    close.setAutoDefault(False)
+                    def close_confirmed():
+                        self._allow_uncertain_close = True
+                        dialog.accept()
+                        self.close()
+                    close.clicked.connect(close_confirmed)
+                    keep.clicked.connect(dialog.reject)
+                    body.addWidget(keep)
+                    body.addWidget(close)
+                    dialog.setMinimumWidth(500)
+                    self._close_failure_dialog = dialog
+                self._close_failure_dialog.show()
+                event.ignore()
+                return
+            self._closing = True
+            event.accept()
+            return
+
         if self.controller.running:
             QtWidgets.QMessageBox.warning(
                 self,
@@ -21,7 +61,7 @@ class PhotonLabWindow(MainWindow):
             event.ignore()
             return
 
-        if self.controller.pending or self.controller.confirming:
+        if self.controller.pending or self.controller.confirming or self.controller.editing:
             QtWidgets.QMessageBox.warning(
                 self,
                 "Instrument communication",
@@ -39,25 +79,22 @@ class PhotonLabWindow(MainWindow):
             self.preferences.stop()
             self.persist_destination()
         self.controller.shutting_down = True
+        self.centralWidget().setEnabled(False)
+        self.controller.update_ready()
 
-        failed = []
-
-        for name, worker in self.controller.workers.items():
-            if not worker.close(timeout=5):
-                failed.append(name)
-
-        if failed:
-            QtWidgets.QMessageBox.warning(
-                self,
-                "Shutdown warning",
-                "Workers did not close cleanly: "
-                + ", ".join(failed)
-            )
-
+        for worker in self.controller.workers.values():
+            worker.close(timeout=0)
+        if self.controller.workers:
+            self._shutdown_waiting = True
+            self.message.setText('Waiting for instrument workers to close; the interface remains responsive…')
+            self.shutdown_timer = QtCore.QTimer(self)
+            self.shutdown_timer.timeout.connect(self.close)
+            self.shutdown_timer.start(50)
             event.ignore()
             return
-
+        self._closing = True
         event.accept()
+
 
 
 def main():
@@ -203,7 +240,11 @@ def main():
     """)
 
 
-    window = PhotonLabWindow()
+    try:
+        window = PhotonLabWindow()
+    except (OSError, ValueError) as exc:
+        QtWidgets.QMessageBox.critical(None, "Local configuration could not be read", str(exc) + "\nThe original configuration has not been overwritten. Repair it before restarting.")
+        return 2
     controller = ApplicationController(window)
     if '--simulate' in sys.argv:
         from photonlab.instruments.simulated import simulated_registry
@@ -224,4 +265,8 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        from doctor import gui_smoke
+        print(gui_smoke())
+        sys.exit(0)
     sys.exit(main())

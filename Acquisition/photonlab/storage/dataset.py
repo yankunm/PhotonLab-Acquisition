@@ -6,6 +6,19 @@ import time
 from datetime import datetime
 from pathlib import Path
 from .history import file_hash
+from photonlab import __version__
+import math
+
+
+def metadata_safe(value, warnings, location='metadata'):
+    if isinstance(value, float) and not math.isfinite(value):
+        warnings.append(location + ': nonfinite value recorded as null; original CSV preserved')
+        return None
+    if isinstance(value, dict):
+        return {key: metadata_safe(item, warnings, location + '.' + str(key)) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [metadata_safe(item, warnings, location + f'[{index}]') for index, item in enumerate(value)]
+    return value
 
 
 def timestamp():
@@ -14,9 +27,19 @@ def timestamp():
 
 class DatasetStore:
 
-    def __init__(self, folder):
+    def __init__(self, folder, context=None):
         self.folder = Path(folder).resolve()
         self.folder.mkdir(parents=True, exist_ok=True)
+        self.context = context or {}
+        self.owned = set()
+
+    def metadata_path(self, acquisition_id):
+        if not re.fullmatch(r'[0-9]{1,12}', str(acquisition_id)):
+            raise ValueError('Invalid acquisition ID')
+        path = self.folder / f'{acquisition_id}_metadata.json'
+        if path.is_symlink() or path.resolve().parent != self.folder:
+            raise ValueError('External metadata path')
+        return path
 
     def reserve(self, metadata=None):
         numbers = []
@@ -38,15 +61,26 @@ class DatasetStore:
                 "acquisition_id": acquisition_id,
                 "created_at": timestamp(),
                 "status": "incomplete",
+                'schema_version': 4,
+                'software_version': __version__,
+                'simulation': bool(self.context.get('simulation', False)),
+                'processing_configuration': self.context,
                 "details": metadata or {}
             }
+            warnings = []
+            record = metadata_safe(record, warnings)
+            if warnings:
+                record['serialization_warnings'] = warnings
 
             try:
                 with path.open(
                     "x", encoding="utf-8"
                 ) as file:
-                    json.dump(record, file, indent=4)
+                    json.dump(record, file, indent=4, allow_nan=False)
+                    file.flush()
+                    os.fsync(file.fileno())
 
+                self.owned.add(acquisition_id)
                 return acquisition_id
 
             except FileExistsError:
@@ -56,7 +90,7 @@ class DatasetStore:
         if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
             raise ValueError("Invalid measurement filename")
 
-        if not str(acquisition_id).isdigit():
+        if not re.fullmatch(r'[0-9]{1,12}', str(acquisition_id)):
             raise ValueError("Invalid acquisition ID")
 
         return self.folder / (
@@ -64,6 +98,8 @@ class DatasetStore:
         )
 
     def save_trace(self, acquisition_id, name, trace):
+        if acquisition_id not in self.owned:
+            raise ValueError('This store did not reserve the acquisition')
         path = self.path(acquisition_id, name)
         channels = trace["channels"]
         data = trace["data"]
@@ -96,6 +132,8 @@ class DatasetStore:
         return path
 
     def open_log(self, acquisition_id, name):
+        if acquisition_id not in self.owned:
+            raise ValueError('This store did not reserve the acquisition')
         return self.path(acquisition_id, name).open(
             "x", newline="", encoding="utf-8"
         )
@@ -106,9 +144,9 @@ class DatasetStore:
         ]:
             raise ValueError("Invalid acquisition status")
 
-        path = self.folder / (
-            f"{acquisition_id}_metadata.json"
-        )
+        path = self.metadata_path(acquisition_id)
+        if acquisition_id not in self.owned:
+            raise ValueError('This store did not reserve the acquisition; historical records are immutable')
 
         record = json.loads(
             path.read_text(encoding="utf-8")
@@ -119,14 +157,18 @@ class DatasetStore:
         record["status"] = status
         record["finished_at"] = timestamp()
         record["result"] = details
-        record['schema_version'] = 3
+        record['schema_version'] = 4
         record['files'] = {file.name: file_hash(file)
                            for file in self.folder.glob(f'{acquisition_id}_*.csv')}
 
         temporary = path.with_suffix(".json.tmp")
 
         with temporary.open('w', encoding='utf-8') as file:
-            json.dump(record, file, indent=4)
+            warnings = []
+            record = metadata_safe(record, warnings)
+            if warnings:
+                record['serialization_warnings'] = warnings
+            json.dump(record, file, indent=4, allow_nan=False)
             file.flush()
             os.fsync(file.fileno())
 

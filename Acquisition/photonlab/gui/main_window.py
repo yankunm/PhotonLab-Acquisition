@@ -13,6 +13,8 @@ from PyQt5 import QtCore, QtWidgets
 from .instrument_panel import InstrumentPanel
 from .bridge import EventBridge
 from .v3_features import V3Features
+from .plotting import plot_native
+from .v4_features import V4Features, ElidedPathLabel
 
 
 class SafeSpinBox(QtWidgets.QSpinBox):
@@ -30,7 +32,7 @@ class SafeComboBox(QtWidgets.QComboBox):
         event.ignore()
 
 
-class MainWindow(V3Features, QtWidgets.QMainWindow):
+class MainWindow(V4Features, V3Features, QtWidgets.QMainWindow):
 
     connect_requested = QtCore.pyqtSignal(str)
     disconnect_requested = QtCore.pyqtSignal(str)
@@ -39,11 +41,12 @@ class MainWindow(V3Features, QtWidgets.QMainWindow):
     stop_requested = QtCore.pyqtSignal()
     abort_requested = QtCore.pyqtSignal()
     preflight_requested = QtCore.pyqtSignal()
+    pause_requested = QtCore.pyqtSignal()
 
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle("PhotonLab Acquisition v0.3-dev — laboratory validation required")
+        self.setWindowTitle("PhotonLab Acquisition v0.4-dev — laboratory validation required")
         self.resize(1450, 900)
 
         self.bridge = EventBridge()
@@ -124,7 +127,7 @@ class MainWindow(V3Features, QtWidgets.QMainWindow):
         self.folder.setReadOnly(True)
         self.folder.hide()
 
-        self.path_preview = QtWidgets.QLabel()
+        self.path_preview = ElidedPathLabel()
         self.path_preview.setWordWrap(True)
         self.path_preview.setTextFormat(QtCore.Qt.PlainText)
         self.path_preview.setTextInteractionFlags(
@@ -367,6 +370,8 @@ class MainWindow(V3Features, QtWidgets.QMainWindow):
         self.set_running(False)
         self.start_button.setEnabled(False)
         self.build_v3(layout)
+        from .v4_features import build_v4
+        build_v4(self, layout)
 
     def update_mode_fields(self, *args):
         mode = self.mode.currentText()
@@ -690,7 +695,7 @@ class MainWindow(V3Features, QtWidgets.QMainWindow):
             widget.setEnabled(not running)
 
         for panel in self.panels.values():
-            for button in (panel.connect_button, panel.disconnect_button, panel.refresh_button):
+            for button in (panel.connect_button, panel.disconnect_button, panel.refresh_button, panel.edit_button):
                 button.setEnabled(not running and (button is panel.connect_button
                                   if panel.status.text() != 'Connected' else button is not panel.connect_button))
         if hasattr(self, 'relative_threshold'):
@@ -698,6 +703,12 @@ class MainWindow(V3Features, QtWidgets.QMainWindow):
                            self.minimum_sweeps, self.roi_enabled, self.roi_low, self.roi_high,
                            self.monitor_interval):
                 widget.setEnabled(not running)
+
+        if hasattr(self, 'pause_button'):
+            self.history_refresh_button.setEnabled(not running)
+            monitoring = self.mode.currentText() == 'Monitor Only'
+            self.pause_button.setEnabled(running and monitoring)
+            self.monitor_interval.setEnabled(not running or monitoring)
 
     def show_error(self, message):
         self.last_error = str(message)
@@ -711,6 +722,10 @@ class MainWindow(V3Features, QtWidgets.QMainWindow):
             row = details["data"]
 
             if "power_W" in row:
+                if (not isinstance(row['power_W'], (float, int)) or not np.isfinite(row['power_W'])
+                        or not isinstance(row.get('unix_timestamp'), (float, int)) or not np.isfinite(row['unix_timestamp'])):
+                    self.show_error('Power reading or host timestamp is unavailable/nonfinite; graph was not updated')
+                    return
                 self.power_times.append(row["unix_timestamp"])
                 self.power_values.append(row["power_W"])
 
@@ -812,7 +827,7 @@ class MainWindow(V3Features, QtWidgets.QMainWindow):
             )
 
             if x_key is not None and y_key is not None:
-                self.spectrum.plot(
+                plot_native(self.spectrum,
                     trace["data"][x_key],
                     trace["data"][y_key],
                     pen=pg.mkPen((100, 160, 230, 100))

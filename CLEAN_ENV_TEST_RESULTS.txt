@@ -1,0 +1,182 @@
+test_abort_stops_scan_and_excludes (test_acquisition.AcquisitionTests) ... ok
+test_changed_settings_before_scan_no_files (test_acquisition.AcquisitionTests) ... ok
+test_changed_settings_failed (test_acquisition.AcquisitionTests) ... ok
+test_combined_scan (test_acquisition.AcquisitionTests) ... ok
+test_finalization_precedes_analysis (test_acquisition.AcquisitionTests) ... ok
+test_graceful_stop_finishes_one (test_acquisition.AcquisitionTests) ... ok
+test_incomplete_trace_preserved_but_failed (test_acquisition.AcquisitionTests) ... ok
+test_monitor_connection_failure (test_acquisition.AcquisitionTests) ... ok
+test_monitor_readonly_each_instrument_and_both (test_acquisition.AcquisitionTests) ... ok
+test_no_supervision_no_scan (test_acquisition.AcquisitionTests) ... ok
+test_recorder_failure_metadata (test_acquisition.AcquisitionTests) ... ok
+test_settling_cancel (test_acquisition.AcquisitionTests) ... ok
+test_settling_timeout (test_acquisition.AcquisitionTests) ... ok
+test_stale_recorder_rejected (test_acquisition.AcquisitionTests) ... ok
+test_stop_during_old_recorder_retrieval_never_starts_scan (test_acquisition.AcquisitionTests) ... ok
+test_stop_during_pre_scan_event_never_starts_scan (test_acquisition.AcquisitionTests) ... ok
+test_worker_closed_rejects_calls (test_acquisition.AcquisitionTests) ... ok
+test_worker_serializes_concurrent_reads (test_acquisition.AcquisitionTests) ... ok
+test_failed_does_not_increment (test_acquisition.ProgressTests) ... ok
+test_format (test_acquisition.ProgressTests) ... ok
+test_observed_full_cycle_refines_eta (test_acquisition.ProgressTests) ... ok
+test_actual_identity_buffers (test_driver_contracts.DriverTests) ... ok
+test_driver_discovery_configured (test_driver_contracts.DriverTests) ... ok
+test_identity_change_incompatible (test_driver_contracts.DriverTests) ... ok
+test_identity_required_for_combined_history (test_driver_contracts.DriverTests) ... ok
+test_missing_driver_friendly (test_driver_contracts.DriverTests) ... ok
+test_resource_discovery_signatures (test_driver_contracts.DriverTests) ... ok
+test_all_invalid_values_precede_writes (test_driver_contracts.SettingsTests) ... ok
+test_mismatched_readback_raises (test_driver_contracts.SettingsTests) ... ok
+test_valid_writes_read_back (test_driver_contracts.SettingsTests) ... ok
+test_all_recording_modes_simulated (test_gui.GuiTests) ... ok
+test_async_preflight_acceptance (test_gui.GuiTests) ... ok
+test_async_preflight_cancel (test_gui.GuiTests) ... ok
+test_axes_no_duplicate_units_or_prefix (test_gui.GuiTests) ... ok
+test_ci_fill_bounds_and_paths (test_gui.GuiTests) ... ok
+test_clean_shutdown_closes_workers (test_gui.GuiTests) ... ok
+test_completion_outcomes (test_gui.GuiTests) ... ok
+test_confirmation_cancel_default_no_scan (test_gui.GuiTests) ... ok
+test_connection_status_persists_while_running (test_gui.GuiTests) ... ok
+test_date_rollover_during_confirmation_rejected (test_gui.GuiTests) ... ok
+test_date_rollover_refresh (test_gui.GuiTests) ... ok
+test_destination_required (test_gui.GuiTests) ... ok
+test_historical_loaded_before_next_new_sweep (test_gui.GuiTests) ... ok
+test_invalid_paths (test_gui.GuiTests) ... ok
+test_monitor_without_destination (test_gui.GuiTests) ... ok
+test_pending_communication_blocks_start (test_gui.GuiTests) ... ok
+test_preferences_merge (test_gui.GuiTests) ... ok
+test_preflight_context_changes_rejected (test_gui.GuiTests) ... ok
+test_settings_changed_after_confirmation_no_files (test_gui.GuiTests) ... ok
+test_shutdown_blocks_pending_operations (test_gui.GuiTests) ... ok
+test_startup_and_modes (test_gui.GuiTests) ... ok
+test_wheel_does_not_change_parameters (test_gui.GuiTests) ... ok
+test_coarsest_grid (test_science.StatisticsTests) ... ok
+test_common_grid_no_extrapolation (test_science.StatisticsTests) ... ok
+test_coverage_and_nonmonotonic_history (test_science.StatisticsTests) ... ok
+test_descending (test_science.StatisticsTests) ... ok
+test_empty_and_single (test_science.StatisticsTests) ... ok
+test_estimate_stationary (test_science.StatisticsTests) ... ok
+test_identical_minimum (test_science.StatisticsTests) ... ok
+test_invalid_inputs_transactional (test_science.StatisticsTests) ... ok
+test_invalid_options (test_science.StatisticsTests) ... ok
+test_known_student_t (test_science.StatisticsTests) ... ok
+test_no_estimate_for_zero_mean_noise (test_science.StatisticsTests) ... ok
+test_roi (test_science.StatisticsTests) ... ok
+test_zero_relative_undefined_absolute_works (test_science.StatisticsTests) ... ok
+test_bad_states (test_storage.StorageTests) ... ok
+test_complete_roundtrip (test_storage.StorageTests) ... ok
+test_deduplication (test_storage.StorageTests) ... ok
+test_dynamic_timestamp_ignored (test_storage.StorageTests) ... ok
+test_hash_and_missing_file (test_storage.StorageTests) ... ok
+test_incomplete_native (test_storage.StorageTests) ... ok
+test_legacy_excluded (test_storage.StorageTests) ... ok
+test_manifest_completeness (test_storage.StorageTests) ... ok
+test_missing_destination_does_not_create (test_storage.StorageTests) ... ok
+test_no_overwrite_and_reservations (test_storage.StorageTests) ... ok
+test_polarization_not_guessed (test_storage.StorageTests) ... ok
+test_readonly_discovery (test_storage.StorageTests) ... ok
+test_return_in_trace_rejected (test_storage.StorageTests) ... ok
+test_unsafe_name_rejected (test_storage.StorageTests) ... ok
+test_unverified_channels (test_storage.StorageTests) ... ok
+test_wrong_settings (test_storage.StorageTests) ... ok
+test_manufacturer_setter_names_and_per_write_readback (test_v04_adapters_uncertainty.MeterAdapterTests) ... ok
+test_no_write_for_out_of_sensor_range_or_implicit_manual_mode (test_v04_adapters_uncertainty.MeterAdapterTests) ... ok
+test_readback_failure_exposes_partial_state (test_v04_adapters_uncertainty.MeterAdapterTests) ... ok
+test_calibration_requires_evidence_and_valid_domain (test_v04_adapters_uncertainty.UncertaintyTests) ... ok
+test_host_motion_hints_do_not_claim_precise_cropping (test_v04_adapters_uncertainty.UncertaintyTests) ... ok
+test_no_uncertainty_component_without_evidence (test_v04_adapters_uncertainty.UncertaintyTests) ... ok
+test_cancellation_during_initialization_does_not_create_data (test_v04_gui.RefinedGuiTests) ... ok
+test_edit_cancel_and_deliberate_apply (test_v04_gui.RefinedGuiTests) ... ok
+test_editor_blocked_while_acquiring_or_pending (test_v04_gui.RefinedGuiTests) ... ok
+test_graph_export_is_disabled_in_monitor (test_v04_gui.RefinedGuiTests) ... ok
+test_graph_export_writes_selected_png (test_v04_gui.RefinedGuiTests) ... <python-site-packages>/pyqtgraph\parametertree\Parameter.py:140: DeprecationWarning: Parameter has no default value. Pass a default, or use setDefault(). This will no longer set an implicit default after January 2025.
+  return cls(**opts)
+ok
+test_invalid_configuration_is_not_overwritten (test_v04_gui.RefinedGuiTests) ... ok
+test_keyboard_tab_navigation_and_connected_ready_status (test_v04_gui.RefinedGuiTests) ... ok
+test_live_event_backlog_coalesces_and_finalization_is_not_dropped (test_v04_gui.RefinedGuiTests) ... ok
+test_live_scope_plot_object_count_is_bounded (test_v04_gui.RefinedGuiTests) ... ok
+test_monitor_pause_staleness_and_live_interval (test_v04_gui.RefinedGuiTests) ... ok
+test_rapid_start_does_not_duplicate_series (test_v04_gui.RefinedGuiTests) ... ok
+test_shutdown_waits_without_blocking_gui_for_active_read (test_v04_gui.RefinedGuiTests) ... ok
+test_small_screen_size_remains_requested_and_actions_reachable (test_v04_gui.RefinedGuiTests) ... ok
+test_isolated_python_environment_and_offline_gui_startup (test_v04_installation.InstallationTests) ... ok
+test_offline_updater_installs_alongside_and_rejects_overwrite (test_v04_installation.InstallationTests) ... ok
+test_real_shortcut_creation_in_temporary_folder_refuses_overwrite (test_v04_installation.InstallationTests) ... ok
+test_updater_rejects_archive_path_escape (test_v04_installation.InstallationTests) ... ok
+test_updater_rejects_bad_checksum_before_install (test_v04_installation.InstallationTests) ... ok
+test_changed_mode_or_file_association_is_excluded (test_v04_monitor_history.HistoricalEdgeTests) ... ok
+test_corrupt_json_and_nonobject_metadata_are_explained (test_v04_monitor_history.HistoricalEdgeTests) ... ok
+test_finalize_interrupted_keeps_original_incomplete_metadata (test_v04_monitor_history.HistoricalEdgeTests) ... ok
+test_hundreds_of_finalized_records_deduplicate_without_modification (test_v04_monitor_history.HistoricalEdgeTests) ... ok
+test_nonfinite_metadata_is_null_with_explicit_warning (test_v04_monitor_history.HistoricalEdgeTests) ... ok
+test_nonfinite_scan_settings_never_establish_compatibility (test_v04_monitor_history.HistoricalEdgeTests) ... ok
+test_orphan_file_reported_as_missing_metadata (test_v04_monitor_history.HistoricalEdgeTests) ... ok
+test_parsing_cache_never_bypasses_hash_reverification (test_v04_monitor_history.HistoricalEdgeTests) ... ok
+test_simulation_provenance_is_explicit (test_v04_monitor_history.HistoricalEdgeTests) ... ok
+test_traversal_and_unowned_finalization_rejected (test_v04_monitor_history.HistoricalEdgeTests) ... ok
+test_two_hundred_distinct_compatible_sweeps_plus_new (test_v04_monitor_history.HistoricalEdgeTests) ... ok
+test_one_failure_does_not_stop_other_instrument (test_v04_monitor_history.MonitorGuarantees) ... ok
+test_pause_submits_no_commands_then_resume (test_v04_monitor_history.MonitorGuarantees) ... ok
+test_active_laser_scan_blocks_edits (test_v04_safety_settings.SettingsContractTests) ... ok
+test_all_validation_before_any_write (test_v04_safety_settings.SettingsContractTests) ... ok
+test_coupled_write_cannot_silently_undo_previous_setting (test_v04_safety_settings.SettingsContractTests) ... ok
+test_documented_toptica_writes_and_readback (test_v04_safety_settings.SettingsContractTests) ... ok
+test_nonfinite_actual_readback_prevents_every_write (test_v04_safety_settings.SettingsContractTests) ... ok
+test_partial_application_reports_actual_and_attempted (test_v04_safety_settings.SettingsContractTests) ... ok
+test_simulated_editor_contract_reads_first_and_verifies (test_v04_safety_settings.SettingsContractTests) ... ok
+test_toptica_rejects_limits_unknown_ids_and_coupled_requests (test_v04_safety_settings.SettingsContractTests) ... ok
+test_disconnect_failure_reported (test_v04_safety_settings.TimeoutSafetyTests) ... ok
+test_optional_laser_settings_do_not_swallow_sdk_timeout (test_v04_safety_settings.TimeoutSafetyTests) ... ok
+test_running_timeout_is_not_treated_as_cancellation (test_v04_safety_settings.TimeoutSafetyTests) ... ok
+test_sdk_specific_timeout_quarantines_session (test_v04_safety_settings.TimeoutSafetyTests) ... ok
+test_timeout_cancels_queued_scan_and_quarantines_session (test_v04_safety_settings.TimeoutSafetyTests) ... ok
+test_visa_timeout_is_not_treated_as_unsupported_feature (test_v04_safety_settings.TimeoutSafetyTests) ... ok
+test_wrapped_partial_write_error_quarantines_session (test_v04_safety_settings.TimeoutSafetyTests) ... ok
+test_write_timeout_does_not_issue_automatic_followup_reads (test_v04_safety_settings.TimeoutSafetyTests) ... ok
+test_batch_and_incremental_statistics_agree (test_v04_science.IndependentScienceTests) ... ok
+test_changed_reference_grid_recomputes_prefixes (test_v04_science.IndependentScienceTests) ... ok
+test_invalid_batch_rolls_back_and_cache_remains_usable (test_v04_science.IndependentScienceTests) ... ok
+test_large_and_small_signals_remain_finite (test_v04_science.IndependentScienceTests) ... ok
+test_large_missing_native_gap_is_not_interpolated (test_v04_science.IndependentScienceTests) ... ok
+test_native_grid_preserves_one_sample_high_q_peak (test_v04_science.IndependentScienceTests) ... ok
+test_no_extrapolation_sparse_or_disjoint (test_v04_science.IndependentScienceTests) ... ok
+test_outlier_reduces_coverage (test_v04_science.IndependentScienceTests) ... ok
+test_peak_envelope_retains_extrema_wavelengths_and_last_partial_bin (test_v04_science.IndependentScienceTests) ... ok
+test_student_interval_independent_integration_and_statistics (test_v04_science.IndependentScienceTests) ... ok
+
+----------------------------------------------------------------------
+Ran 144 tests in 54.918s
+
+OK
+
+=== REQUESTED SETTINGS ===
+{
+    "range_mode": "auto",
+    "wavelength_nm": 1550.0,
+    "averaging_count": 10
+}
+
+=== ACTUAL SETTINGS ===
+{
+    "autorange": 1,
+    "averaging_count": 1,
+    "wavelength_nm": 1550.0,
+    "range_W": 0.01
+}
+
+=== REQUESTED SETTINGS ===
+{
+    "range_mode": "manual",
+    "wavelength_nm": 1550.0,
+    "averaging_count": 10,
+    "range_W": 0.01
+}
+
+=== ACTUAL SETTINGS ===
+{
+    "autorange": 0,
+    "averaging_count": 10,
+    "wavelength_nm": 1550.0,
+    "range_W": 0.01
+}

@@ -1,9 +1,18 @@
-# Software validation — v0.3-dev
+# Release candidate validation
 
-The private candidate passed 79 unittest tests under Python 3.9.23, NumPy 1.26.4, SciPy 1.13.1, PyQt5 5.15.11 and PyQtGraph 0.13.7. The sanitized snapshot is separately regression-tested before publication; see TEST_RESULTS.txt for its actual result.
+The final sanitized Python source set has SHA-256 `d26d5675e4c7c9ee533a8e74b6977210d93c5ff27384fb07c876b098ac24d3bf` (sorted `path:SHA256` lines for every Acquisition Python source file, joined with LF, then hashed). Tests and benchmark/soak execute these exact source bytes. Subsequent changes are documentation/evidence only.
 
-Coverage includes GUI startup/modes, destination validation/date rollover, fresh-setting confirmation/cancel/context changes, Monitor Only read-only behavior, historical compatibility/provenance/deduplication, reference Student-t statistics/ROI/near-zero tolerance, progress/ETA, simulated acquisition/finalization, stop/abort/failure paths, mocked Thorlabs ABI/settings validation and shutdown. The synthetic screenshots were visually inspected; unit scaling and CI-fill bounds have regression checks.
+- Existing supported Python environment: 144 tests passed in 47.941 s.
+- Independent clean Python environment: 144 tests passed in 54.918 s.
+- Both environments: dependency check and temporary-configuration GUI startup passed without workers or instrument connections.
+- Final standalone Windows build: successful, `--self-test` passed, repeated successfully with PATH limited to Windows directories. Manufacturer driver DLLs remain external; no public executable is supplied.
+- Python compilation and PowerShell parser checks passed.
+- Independent numerical references and 1/5/10/20/50/100 x120000-point benchmarks passed.
+- Final five-minute monitoring: 40100 simulated read/diagnostic calls, no monitor writes/scans/files; twenty combined scans finalized in 11.61 s; threads returned 1 to 1. See SOAK.md/JSON.
+- Final installer refinement: isolated offline repair of an invalid existing release-local venv passed; shared environments remained unchanged. This batch-only refinement followed the full suites; application Python source stayed identical.
+- Four final screen/DPI captures use synthetic data only; confirmation, completion, settings, monitoring, acquisition and convergence views were inspected during refinement.
+- Public tree was allowlisted and scanned for personal paths, private repository references, addresses, credentials, research files and vendor binaries.
 
-PowerShell updater and shortcut scripts were parsed successfully and manually reviewed. They were not run against a fresh computer. No physical instruments, scans, detector zeroing, settings writes, experimental acquisition or deployment occurred during development. TLPM getter/discovery signatures were verified against the installed manufacturer TLPM.h; the API contracts were tested with mocks. A standalone executable was not built (PyInstaller unavailable).
+The test logs retain a third-party PyQtGraph export deprecation warning with its local installation prefix sanitized; no test failure or traceback occurred. Complete tests are in TEST_RESULTS.txt and CLEAN_ENV_TEST_RESULTS.txt. PUBLIC_FILE_MANIFEST.json records every distributed file except itself; the ZIP checksum covers the manifest too.
 
-Release review excludes private repository history, private status documents, original machine/laboratory configuration, legacy validation utilities, raw data, vendor binaries, caches and local environments. Device identifiers in tests are explicitly synthetic. Every distributed source/document and screenshot was reviewed; PUBLIC_FILE_MANIFEST.json lists exact file hashes. No claims of experimental calibration, hardware synchronization or total uncertainty validation are made.
+Software results do not establish real hardware response, clean target-machine USB installation, calibrated optical accuracy, multi-hour endurance or an external human review. These remaining checks are explicitly documented.

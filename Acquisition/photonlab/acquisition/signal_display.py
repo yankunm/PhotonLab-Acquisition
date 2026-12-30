@@ -1,6 +1,9 @@
 ﻿import time
 
 
+import math
+
+
 class SignalDisplayRecorder:
 
     def __init__(
@@ -11,7 +14,7 @@ class SignalDisplayRecorder:
         interval=1.0,
         on_event=None
     ):
-        if interval <= 0:
+        if not math.isfinite(interval) or interval <= 0:
             raise ValueError("Invalid snapshot interval")
 
         self.worker = worker
@@ -22,7 +25,7 @@ class SignalDisplayRecorder:
 
     def run(self, duration, cancelled=None):
 
-        if duration <= 0:
+        if not math.isfinite(duration) or duration <= 0:
             raise ValueError("Invalid recording duration")
 
         started = time.monotonic()

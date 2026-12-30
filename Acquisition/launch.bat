@@ -18,6 +18,12 @@ pause
 exit /b 1
 
 :launch
+"%PHOTONLAB_PYTHON%" doctor.py --quiet
+if errorlevel 1 (
+    echo Dependency verification failed. Run setup.bat for this release.
+    pause
+    exit /b 1
+)
 "%PHOTONLAB_PYTHON%" main.py %*
 
 if errorlevel 1 pause

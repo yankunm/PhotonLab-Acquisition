@@ -5,11 +5,32 @@ cd /d "%~dp0"
 echo PhotonLab Acquisition Setup
 echo ===========================
 
+rem Repair or validate the release-local environment before considering shared ones.
+if exist ".venv\Scripts\python.exe" (
+    ".venv\Scripts\python.exe" doctor.py --quiet
+    if not errorlevel 1 (
+        echo Release-local dependencies verified. No environment modified.
+        pause
+        exit /b 0
+    )
+    goto install_local
+)
+
 if exist "%USERPROFILE%\photonlab-acquisition\Scripts\python.exe" (
-    echo Existing PhotonLab environment detected.
-    echo No installation required.
-    pause
-    exit /b 0
+    "%USERPROFILE%\photonlab-acquisition\Scripts\python.exe" doctor.py --quiet
+    if not errorlevel 1 (
+        echo Existing PhotonLab dependencies verified. No environment modified.
+        pause
+        exit /b 0
+    )
+)
+if exist "%USERPROFILE%\miniconda3\envs\photonlab-acquisition\python.exe" (
+    "%USERPROFILE%\miniconda3\envs\photonlab-acquisition\python.exe" doctor.py --quiet
+    if not errorlevel 1 (
+        echo Existing named conda environment verified. No environment modified.
+        pause
+        exit /b 0
+    )
 )
 
 if not exist ".venv\Scripts\python.exe" (
@@ -24,8 +45,11 @@ if not exist ".venv\Scripts\python.exe" (
     )
 )
 
-".venv\Scripts\python.exe" -m pip install -r requirements.txt
+:install_local
+".venv\Scripts\python.exe" -m pip install -r requirements-windows-lock.txt
 
+if errorlevel 1 goto failed
+".venv\Scripts\python.exe" doctor.py --quiet
 if errorlevel 1 goto failed
 
 echo Installation successful.

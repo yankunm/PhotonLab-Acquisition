@@ -1,5 +1,6 @@
 import time
 from photonlab.local_config import require_setting
+from photonlab.acquisition.worker import uncertain_communication
 from toptica.lasersdk.client import Client, NetworkConnection
 from toptica.lasersdk.utils.dlcpro import extract_float_arrays
 
@@ -52,11 +53,17 @@ class LaserController:
             "firmware": self.client.get("fw-ver"),
             "controller": self.client.get("system-type")
         }
+        parameters += ['ctl:wavelength-act', 'ctl:wavelength-set', 'ctl:wavelength-min', 'ctl:wavelength-max',
+                       'wide-scan:speed-min', 'wide-scan:speed-max', 'wide-scan:recorder-stepsize-set',
+                       'wide-scan:recorder-sample-count', 'wide-scan:memory-size', 'wide-scan:value-unit',
+                       'scope:channel1:signal', 'scope:channel2:signal', 'scope:channelx:xy-signal']
 
         for parameter in parameters:
             try:
                 result[parameter] = self.get(parameter)
             except Exception as e:
+                if uncertain_communication(e):
+                    raise
                 result[parameter] = {"error": str(e)}
 
         return result

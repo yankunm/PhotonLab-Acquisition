@@ -1,4 +1,4 @@
-# PhotonLab Acquisition v0.3-dev
+# PhotonLab Acquisition v0.4-dev
 
 Development preview. Automated tests use simulated instruments only. Physical laboratory validation is required before experimental use. No instrument connects or scans automatically at startup.
 
@@ -24,21 +24,21 @@ Graceful Stop finishes the current measurement, then stops the series; during pr
 
 ## Monitor Only
 
-Connect either instrument or both and choose Monitor Only. Destination fields are not required. This mode makes read calls through the same serialized workers; it never starts scans, writes instrument parameters, creates a measurement folder or saves experimental files. It displays optical power, detector current, actual/set wavelength and available Signal Display channels. Channels with different units are listed but are not overlaid on a shared numerical axis. Saturation is explicitly unsupported in this preview. The monitoring interval is adjustable before starting; change it by stopping and restarting monitoring.
+Connect either instrument or both and choose Monitor Only. Destination fields are not required. This mode makes read calls through the same serialized workers; it never starts scans, writes instrument parameters, creates a measurement folder or saves experimental files. It displays optical power, detector current, actual/set wavelength and available Signal Display channels. Channels with different units are listed but are not overlaid on a shared numerical axis. Saturation is explicitly unsupported in this preview. Pause/resume and the software monitoring interval can be changed live. Individual device failures are reported independently. Driver overflow warnings are distinct from optical saturation, which is not established.
 
 ## Historical sweeps and convergence
 
 The Convergence tab adds sweep overlays, mean, optional sample SD and pointwise Student-t 95% confidence intervals. Default convergence requires at least five compatible sweeps and 95% of evaluated wavelengths with CI half-width no greater than the larger of 0.5% of absolute mean and the configured absolute voltage tolerance. Configure an ROI within the common measured range if desired. Relative CI is undefined at exactly zero mean; use absolute tolerance there. Coverage may decrease.
 
-The common grid is uniform over the intersection of measured wavelength ranges and no finer than the largest native wavelength gap (or a user-specified coarser grid in the analysis API). Strictly monotonic descending traces are reversed; mixed-direction, repeated, nonfinite or incomplete native wavelengths are rejected. Interpolation never extrapolates. Grid samples are wavelength evaluation points, not additional independent observations. Sample SD uses N−1; SEM is SD/√N; intervals use Student-t with N−1 degrees of freedom.
+The common grid retains actual wavelength points from the trace with the coarsest median spacing, within the common measured range and optional ROI. Equal grids remain unchanged; interpolation does not smooth raw data. Large gaps exceeding four median native steps are rejected. Strictly monotonic descending traces are reversed; mixed-direction, repeated, nonfinite or incomplete native wavelengths are rejected. Interpolation never extrapolates. Grid samples are wavelength evaluation points, not additional independent observations. Sample SD uses Nâˆ’1; SEM is SD/âˆšN; intervals use Student-t with Nâˆ’1 degrees of freedom.
 
-Historical discovery reads only the selected measurement folder. It requires finalized v0.3 metadata, explicit operator-confirmed classification, matching acquisition/channel settings, available meter/sensor identity for combined acquisition, native completeness evidence, and matching SHA-256 hashes for every manifested CSV. Duplicate native content is excluded. Legacy v0.1/v0.2 files, ambiguous classifications, missing metadata, failed/aborted/incomplete runs and incompatible settings are excluded with reasons. There is no automatic migration or classification correction. Misfiled polarization data must be reviewed scientifically outside this automatic importer; copying or renaming a folder does not establish provenance. Raw files are never renamed, edited or deleted by discovery.
+Historical discovery reads only the selected measurement folder. It requires finalized supported-schema metadata, explicit operator-confirmed classification, matching acquisition/channel settings, available meter/sensor identity for combined acquisition, native completeness evidence, and matching SHA-256 hashes for every manifested CSV. Duplicate native content is excluded. Legacy v0.1/v0.2 files, ambiguous classifications, missing metadata, failed/aborted/incomplete runs and incompatible settings are excluded with reasons. There is no automatic migration or classification correction. Misfiled polarization data must be reviewed scientifically outside this automatic importer; copying or renaming a folder does not establish provenance. Raw files are never renamed, edited or deleted by discovery.
 
 Changing detector configuration, optics, polarization, calibration or sample can invalidate scientific compatibility even if measured settings match. Use a new explicit dataset classification and destination when the experimental context changes; the software cannot observe those physical changes. Native analog data remains volts. No experimentally validated voltage-to-power conversion is claimed. Intervals represent repeatability under independent, stationary sweeps; they exclude calibration, drift, wavelength uncertainty and other systematic effects. Additional-sweep estimates assume stationary mean/variance and independence, and are unavailable when the model cannot reach the target within one million total sweeps. Prefix coverage is recalculated on the current common grid.
 
 ## Updates and rollback
 
-Run `update.bat` to download the most recently published release (including previews), or `update.bat -Version v0.3-dev` for a named version. Downloads go to `Documents\PhotonLab-Releases\<version>` without replacing an existing version. The updater does not launch instruments or overwrite machine configuration. Close the current app before switching versions. Roll back by launching your retained previous release. New complete v0.3 measurements remain CSV/JSON; older applications need not understand the new metadata.
+Run `update.bat` to download the most recently published release (including previews), or `update.bat -Version v0.4-dev` for a named version. Downloads go to `Documents\PhotonLab-Releases\<version>` without replacing an existing version. The updater does not launch instruments or overwrite machine configuration. Close the current app before switching versions. Roll back by launching your retained previous release. New complete v0.4 measurements remain CSV/JSON; older applications need not understand the new metadata.
 
 ## Troubleshooting
 
@@ -49,8 +49,14 @@ Run `update.bat` to download the most recently published release (including prev
 - **Native scan rejected:** retain the failed CSV and metadata. Check actual recorder wavelength channel, forward coverage, scan units, step size and settings; unchanged recorder contents are conservatively rejected as freshness-unproven.
 - **No GUI / missing modules:** run setup using Python 3.9. The launcher tries release `.venv`, the existing supported user PhotonLab environment, then the conventional named Miniconda environment. Errors remain visible in the console.
 
-## Unfinished capabilities
+## Validation scope
 
-Instrument panels display actual settings. Editable TOPTICA settings and a polished meter settings editor are not supplied in this preview. Existing meter setting API validation/readback was repaired and tested with mocks; it is not invoked at startup. Saturation flags and firmware-dependent channel selection need further manufacturer verification. A standalone Windows executable was not built. Installer/updater/shortcut scripts were reviewed and PowerShell-parsed; no fresh-machine installation, USB discovery or physical hardware operation has been claimed as tested. See `HARDWARE_VALIDATION.md` before laboratory use.
+Supported settings editing and standalone Windows startup are implemented and tested in this preview. Unknown channel choices, optical saturation interpretation and all actual device behavior remain unvalidated; see the API matrix and hardware checklist. Installation scripts passed automated offline updater, shortcut and isolated-environment checks, and the application passed startup in an independently populated clean venv. These tests do not certify a previously untested laboratory computer or its USB drivers.
 
 Run automated tests from `Acquisition`: `python -m unittest discover -s tests -v`. Tests use temporary directories and simulated instruments, not connected hardware.
+
+## v0.4 verified editing and release evidence
+
+The instrument settings dialog separates actual values from selected proposed changes. Cancel is default. Deliberate Apply validates first, writes supported selected fields, and verifies readback; a partial failure is reported without automatic rollback. A communication timeout quarantines the connection until it has closed. Read-only monitoring never invokes this editor automatically. See INSTRUMENT_API_MATRIX.md for exact writable fields and unsupported channel choices.
+
+See DEVELOPMENT_REPORT.md, REVIEW.md, SCIENTIFIC_VALIDATION.md, PERFORMANCE.md, SOAK.md, PACKAGING.md and KNOWN_LIMITATIONS.md for measured evidence and its limits. The public package is source plus reproducible build instructions; a locally tested standalone startup is not a redistributable binary certification.

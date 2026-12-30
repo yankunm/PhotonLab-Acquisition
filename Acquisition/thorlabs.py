@@ -3,6 +3,7 @@ from photonlab.local_config import require_setting
 import ctypes as c
 from pathlib import Path
 from photonlab.local_config import get_config
+from photonlab.acquisition.worker import uncertain_communication
 
 DRIVER_PATH = r"C:\Program Files\IVI Foundation\VISA\Win64\Bin"
 RESOURCE = None
@@ -23,17 +24,22 @@ class PowerMeter:
     def __init__(self, resource=RESOURCE):
         driver_path = find_driver(get_config().get('thorlabs_driver_path'))
         self.dll_dir = os.add_dll_directory(driver_path)
-        self.lib = c.WinDLL(os.path.join(driver_path, "TLPM_64.dll"))
-        self.handle = c.c_uint32()
-        self.connected = False
-        resource = resource or get_config().get('thorlabs_resource')
-        if not resource:
-            resources = self.discover()
-            if len(resources) != 1:
-                raise RuntimeError(f'Found {len(resources)} power meters. Set thorlabs_resource explicitly in Configuration. '
-                                   'Check USB, vendor driver and whether another application owns the meter.')
-            resource = resources[0]
-        self.resource = resource.encode('ascii') if isinstance(resource, str) else resource
+        try:
+            self.lib = c.WinDLL(os.path.join(driver_path, "TLPM_64.dll"))
+            self.handle = c.c_uint32()
+            self.connected = False
+            resource = resource or get_config().get('thorlabs_resource')
+            if not resource:
+                resources = self.discover()
+                if len(resources) != 1:
+                    raise RuntimeError(f'Found {len(resources)} power meters. Set thorlabs_resource explicitly in Configuration. '
+                                       'Check USB, vendor driver and whether another application owns the meter.')
+                resource = resources[0]
+            self.resource = resource.encode('ascii') if isinstance(resource, str) else resource
+        except Exception:
+            self.dll_dir.close()
+            self.dll_dir = None
+            raise
 
     def discover(self):
         """TLPM.h resource-manager signatures; no instrument settings written."""
@@ -60,8 +66,19 @@ class PowerMeter:
                                         type=sensor_type.value, subtype=subtype.value, flags=flags.value)}
 
     def check(self, status, operation):
+        self.last_driver_status = status
+        # NI-VISA documented VI_ERROR_TMO (0xBFFF0015), before any further query.
+        if status == -1073807339:
+            raise TimeoutError(operation + ': VISA timeout; instrument execution state is uncertain')
         if status < 0:
-            raise RuntimeError(f"{operation} failed: {status}")
+            message = ''
+            try:
+                buffer = c.create_string_buffer(512)
+                self.lib.TLPM_errorMessage(self.handle, c.c_int32(status), buffer)
+                message = buffer.value.decode('utf-8', errors='replace')
+            except Exception:
+                pass
+            raise RuntimeError(f'{operation} failed ({status}): {message or "Check the device, driver and whether another application owns the instrument"}')
         return status
 
     def connect(self):
@@ -78,6 +95,10 @@ class PowerMeter:
         if self.connected:
             self.lib.TLPM_close(self.handle)
             self.connected = False
+        directory = getattr(self, 'dll_dir', None)
+        if directory is not None:
+            directory.close()
+            self.dll_dir = None
 
     def __enter__(self):
         return self.connect()
@@ -117,6 +138,14 @@ class PowerMeter:
                 result[name] = self.read(function, dtype, *args)
             except RuntimeError as e:
                 result[name] = {"error": str(e)}
+        try:
+            buffer = c.create_string_buffer(256)
+            self.check(self.lib.TLPM_getCalibrationMsg(self.handle, buffer), 'Calibration message')
+            result['calibration_message'] = buffer.value.decode('utf-8', errors='replace')
+        except Exception as exc:
+            if uncertain_communication(exc):
+                raise
+            result['calibration_message'] = {'error': str(exc)}
         return result
 
 

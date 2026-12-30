@@ -150,6 +150,27 @@ class AcquisitionTests(unittest.TestCase):
             wait_until_stable(lambda: 1, 1, .01, cancelled=lambda: True)
 
 
+    def test_stop_during_pre_scan_event_never_starts_scan(self):
+        coordinator = self.coordinator()
+        coordinator.on_event = lambda event, details: coordinator.request_stop() if event == 'sweep_started' else None
+        self.run_scan(coordinator)
+        self.assertNotIn('start_scan', self.devices['toptica'].calls)
+        self.assertEqual(json.loads((self.folder / '001_metadata.json').read_text())['status'], 'incomplete')
+
+    def test_stop_during_old_recorder_retrieval_never_starts_scan(self):
+        device = self.devices['toptica']
+        device.scan_count = 1
+        original = device.read_wide_scan
+        coordinator = self.coordinator()
+        def retrieve():
+            coordinator.request_stop()
+            return original()
+        device.read_wide_scan = retrieve
+        self.run_scan(coordinator)
+        self.assertNotIn('start_scan', device.calls)
+        self.assertFalse(list(self.folder.glob('*_metadata.json')))
+
+
 class ProgressTests(unittest.TestCase):
     def test_observed_full_cycle_refines_eta(self):
         now = [0.]

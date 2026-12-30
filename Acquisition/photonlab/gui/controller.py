@@ -12,7 +12,7 @@ from photonlab.acquisition.recorder import ContinuousRecorder
 from photonlab.acquisition.signal_display import SignalDisplayRecorder
 from photonlab.storage.dataset import DatasetStore
 from photonlab.analysis.convergence import SpectralConvergence
-from photonlab.storage.history import compatibility, discover, spectrum, stable_settings, file_hash
+from photonlab.storage.history import compatibility, discover, spectrum, stable_settings, file_hash, confirmation_settings
 from photonlab.acquisition.monitor import monitor
 from photonlab.acquisition.progress import SeriesProgress
 from datetime import date
@@ -32,6 +32,7 @@ class ApplicationController(QtCore.QObject):
         self.connected = set()
         self.pending = set()
         self.confirming = False
+        self.editing = False
         self.history_key = None
         self.shutting_down = False
         self.history_frozen = False
@@ -40,6 +41,11 @@ class ApplicationController(QtCore.QObject):
         self.coordinator = None
         self.stop_event = Event()
         self.abort_event = Event()
+        self.monitor_paused = Event()
+        self.monitor_period = window.monitor_interval.value()
+        window.pause_requested.connect(self.toggle_monitor_pause)
+        window.monitor_interval.valueChanged.connect(lambda value: setattr(self, "monitor_period", value))
+        window.bridge.event_received.connect(self.monitor_status)
 
         window.connect_requested.connect(self.connect_device)
         window.disconnect_requested.connect(self.disconnect_device)
@@ -48,6 +54,8 @@ class ApplicationController(QtCore.QObject):
         window.stop_requested.connect(self.stop)
         window.abort_requested.connect(self.abort)
         window.preflight_requested.connect(self.preflight)
+        for name, panel in window.panels.items():
+            panel.edit_requested.connect(lambda n=name: self.edit_device(n))
 
         window.mode.currentIndexChanged.connect(self.update_ready)
         window.folder.textChanged.connect(self.destination_changed)
@@ -77,30 +85,36 @@ class ApplicationController(QtCore.QObject):
                     self.completed.emit(action, name, result)
             except Exception as exc:
                 if not self.shutting_down:
-                    self.completed.emit(action + '_error', name, str(exc))
+                    if action == 'apply' and hasattr(exc, 'actual'):
+                        payload = {'error': str(exc), 'actual': exc.actual, 'applied': getattr(exc, 'applied', [])}
+                    else:
+                        payload = str(exc)
+                    self.completed.emit(action + '_error', name, payload)
 
         Thread(target=task, daemon=True).start()
 
     def connect_device(self, name):
-        if self.running or self.confirming or name in self.pending:
+        if self.shutting_down or self.running or self.confirming or self.editing or name in self.pending:
             return
 
-        if name not in self.workers:
-            self.workers[name] = InstrumentWorker(
-                lambda: self.registry.create(name)
-            )
-
+        if name in self.connected:
+            return
         self.pending.add(name)
         self.update_ready()
-        self.window.panels[name].status.setText("Connecting...")
+        self.window.panels[name].status.setText('Connecting…')
 
-        self.background(
-            "connect", name,
-            lambda: self.workers[name].call("connect")
-        )
+        def connect():
+            previous = self.workers.get(name)
+            if previous is not None and not previous.close(timeout=10):
+                raise RuntimeError('Previous instrument session is still unresolved. No new connection was opened; wait and retry.')
+            worker = InstrumentWorker(lambda: self.registry.create(name))
+            self.workers[name] = worker
+            return worker.call('connect')
+
+        self.background('connect', name, connect)
 
     def disconnect_device(self, name):
-        if self.running or self.confirming or name in self.pending:
+        if self.shutting_down or self.running or self.confirming or self.editing or name in self.pending:
             return
 
         if name not in self.workers:
@@ -114,7 +128,7 @@ class ApplicationController(QtCore.QObject):
         )
 
     def refresh_device(self, name):
-        if self.running or self.confirming or name in self.pending:
+        if self.shutting_down or self.running or self.confirming or self.editing or name in self.pending:
             return
 
         if name not in self.connected:
@@ -128,7 +142,7 @@ class ApplicationController(QtCore.QObject):
         )
 
     def refresh_all(self):
-        if self.confirming:
+        if self.confirming or self.editing:
             return
         for name in list(self.connected):
             self.refresh_device(name)
@@ -149,10 +163,13 @@ class ApplicationController(QtCore.QObject):
     def update_ready(self, *args):
         ready = (
             not self.running
+            and not self.shutting_down
             and not self.pending
             and not self.confirming
+            and not self.editing
             and bool(self.selected_devices())
             and self.selected_devices() <= self.connected
+            and all(not getattr(self.workers.get(name), "faulted", False) for name in self.selected_devices())
             and (self.window.mode.currentText() == 'Monitor Only' or bool(self.window.folder.text()))
         )
 
@@ -160,7 +177,7 @@ class ApplicationController(QtCore.QObject):
         self.window.connection_summary.setText(' | '.join(
             f"{name.upper()}: {'Connected' if name in self.connected else 'Disconnected'}"
             for name in ('toptica', 'thorlabs')))
-        if not self.running and self.window.message.text() == 'Disconnected':
+        if not self.running and not self.pending and self.window.message.text() in ('Disconnected', 'Connect instruments to begin', 'Ready'):
             self.window.message.setText('Ready' if self.connected else 'Connect instruments to begin')
 
     def destination_changed(self, *args):
@@ -209,16 +226,28 @@ class ApplicationController(QtCore.QObject):
                 except ValueError as exc:
                     excluded.append({'path': Path(item['path']).name, 'reason': str(exc)})
             return key, usable, excluded, analysis.calculate(), analysis.history()
+        self.window.stats_summary.setText('Verifying historical metadata, file hashes and wavelength coverage…')
         self.background('history', '', load)
 
+    def edit_device(self, name):
+        if self.shutting_down or self.running or self.pending or self.confirming or self.editing or name not in self.connected:
+            return
+        self.editing = True
+        self.pending.add(name)
+        self.update_ready()
+        self.window.panels[name].edit_button.setEnabled(False)
+        self.window.message.setText('Reading supported settings…')
+        self.background('edit', name, lambda: self.workers[name].call('settings_capabilities'))
+
     def preflight(self):
-        if self.running or self.pending or self.confirming:
+        if self.shutting_down or self.running or self.pending or self.confirming or self.editing:
             return
         self.window.update_output_folder()
         if not self.window.folder.text() or not self.selected_devices() <= self.connected:
             self.window.show_error('Choose a valid destination and connect required instruments')
             return
         self.confirming = True
+        self.window.message.setText('Refreshing actual settings and verifying historical measurements…')
         self.history_timer.stop()
         self.update_ready()
         devices = self.selected_devices()
@@ -253,6 +282,63 @@ class ApplicationController(QtCore.QObject):
     def handle_completed(self, action, name, result):
 
         self.pending.discard(name)
+        if action in ('edit', 'apply', 'edit_error', 'apply_error'):
+            panel = self.window.panels[name]
+            if action.endswith('_error'):
+                self.editing = False
+                if isinstance(result, dict):
+                    actual = result.get('actual', {})
+                    self.window.actual_settings[name] = actual
+                    self.window.show_error(result['error'])
+                    if not actual.get('readback_unavailable'):
+                        panel.update_settings(actual)
+                    else:
+                        panel.table.setRowCount(0)
+                else:
+                    self.window.show_error(result)
+                if getattr(self.workers[name], 'faulted', False):
+                    self.connected.discard(name)
+                    panel.set_connected(False)
+                    if isinstance(result, dict) and not result.get('actual', {}).get('readback_unavailable'):
+                        panel.update_settings(result['actual'])
+                        panel.status.setText('Session quarantined — displayed readback is the last verified snapshot; reconnect required')
+                else:
+                    panel.edit_button.setEnabled(name in self.connected)
+                self.update_ready()
+                self.refresh_device(name)
+                return
+            if action == 'edit':
+                from .settings_dialog import SettingsDialog
+                self.window.actual_settings[name] = result['actual']
+                panel.update_settings(result['actual'])
+                dialog = SettingsDialog(result, self.window)
+                accepted = dialog.exec_() == dialog.Accepted
+                proposed = dialog.proposed() if accepted else {}
+                dialog.deleteLater()
+                if proposed:
+                    self.pending.add(name)
+                    def apply():
+                        now = self.workers[name].call('read_settings')
+                        for spec in result['editable']:
+                            if now.get(spec.key) != result['actual'].get(spec.key):
+                                raise RuntimeError('Instrument settings changed while editing; reopen and review actual values')
+                        return self.workers[name].call('apply_settings', proposed)
+                    self.window.message.setText('Applying and verifying selected settings…')
+                    self.background('apply', name, apply)
+                    return
+            else:
+                self.window.actual_settings[name] = result['actual']
+                panel.update_settings(result['actual'])
+                warnings = '; '.join(result.get('warnings', []))
+                self.window.message.setText('Settings readback verified' + (': ' + warnings if warnings else ''))
+                self.window.confirmation_snapshot = None
+                self.destination_changed()
+            if action == 'edit':
+                self.window.message.setText('Settings edit cancelled — no changes applied')
+            self.editing = False
+            panel.edit_button.setEnabled(name in self.connected)
+            self.update_ready()
+            return
         if action == 'history':
             key, accepted, excluded, statistics, history = result
             if key == self.history_key and not self.running:
@@ -261,6 +347,8 @@ class ApplicationController(QtCore.QObject):
             return
         if action == 'history_error':
             self.window.show_error('Historical review failed: ' + str(result))
+            self.window.stats_summary.setText('Historical review failed — use Refresh history to retry')
+            self.history_key = None
             return
         if action.startswith('preflight'):
             try:
@@ -282,9 +370,12 @@ class ApplicationController(QtCore.QObject):
                 self.window.confirmation_folder = self.window.folder.text()
                 self.window.completed_new = 0
                 self.window._preflight_ready = True
+                self.window.message.setText('Review start confirmation')
                 self.window.confirm_start()
             finally:
                 self.confirming = False
+                if not self.running and self.window.message.text() == 'Review start confirmation':
+                    self.window.message.setText('Ready — Start was cancelled; no measurement started')
                 self.update_ready()
             return
 
@@ -347,7 +438,7 @@ class ApplicationController(QtCore.QObject):
         self.window.completion_popup(status, state, 'N/A' if coverage is None else f'{coverage:.2%}')
 
     def start(self):
-        if self.running or self.pending:
+        if self.shutting_down or self.running or self.pending or self.editing:
             return
 
         devices = self.selected_devices()
@@ -375,8 +466,11 @@ class ApplicationController(QtCore.QObject):
             self.window.power_values.clear()
             self.window.power_curve.setData([], [])
             workers = {name: self.workers[name] for name in devices}
-            interval = self.window.monitor_interval.value()
-            self.background('series_done', '', lambda: monitor(workers, self.stop_event, interval, self.window.bridge.publish))
+            self.monitor_paused.clear()
+            self.window.pause_button.setText('Pause monitoring')
+            self.window.monitor_last_seen = {}
+            self.window.monitor_started = time.monotonic()
+            self.background('series_done', '', lambda: monitor(workers, self.stop_event, lambda: self.monitor_period, self.window.bridge.publish, self.monitor_paused))
             return
 
         if "toptica" in devices and not supervised:
@@ -419,6 +513,7 @@ class ApplicationController(QtCore.QObject):
         options = self.window.convergence_options()
         confirmed = self.window.confirmation_snapshot
         classification = self.window.classification()
+        confirmed_date = self.window.confirmation_date
         initial = confirmed.get('toptica', {}).get('wide-scan:duration') if 'Wide Scan' in settings['mode'] else settings['duration']
         initial = initial + settings['settling_seconds'] if isinstance(initial, (int, float)) else None
         self.window.series_progress = SeriesProgress(settings['repetitions'], initial)
@@ -439,7 +534,7 @@ class ApplicationController(QtCore.QObject):
 
         def run():
             actual = {name: worker.call('read_settings') for name, worker in workers.items()}
-            if stable_settings(actual) != stable_settings(confirmed):
+            if confirmation_settings(actual) != confirmation_settings(confirmed):
                 raise RuntimeError('Instrument settings changed since confirmation. Review and start again.')
             expected = None
             if 'Wide Scan' in settings['mode']:
@@ -463,7 +558,13 @@ class ApplicationController(QtCore.QObject):
             seen = {item['hash'] for item in usable}
             self.window.bridge.publish('history', {'count': len(usable), 'excluded': excluded})
             self.window.bridge.publish('statistics', {'result': analysis.calculate(), 'history': analysis.history()})
-            store = DatasetStore(folder)
+            if self.stop_event.is_set():
+                return
+            if date.today() != confirmed_date:
+                raise RuntimeError("Date changed during initialization; confirm the destination again")
+            store = DatasetStore(folder, context={"requested_parameters": settings, "analysis": options,
+                                                  'simulation': bool(getattr(self.registry, 'simulation', False)),
+                                                  "timestamp_sources": "Unix seconds for wall-clock; monotonic seconds for durations; no hardware synchronization"})
 
             def event(name, details):
 
@@ -617,7 +718,7 @@ class ApplicationController(QtCore.QObject):
                         name: worker.call("read_settings")
                         for name, worker in workers.items()
                     }
-                    if stable_settings(result['settings_after']) != stable_settings(before):
+                    if confirmation_settings(result['settings_after']) != confirmation_settings(before):
                         raise RuntimeError('Instrument settings changed during Signal Display recording')
 
                 except Exception as exc:
@@ -713,6 +814,27 @@ class ApplicationController(QtCore.QObject):
 
             if status != "complete":
                 break
+
+    def toggle_monitor_pause(self):
+        if not self.running or self.window.mode.currentText() != 'Monitor Only':
+            return
+        if self.monitor_paused.is_set():
+            self.monitor_paused.clear()
+            self.window.pause_button.setText('Pause monitoring')
+        else:
+            self.monitor_paused.set()
+            self.window.pause_button.setText('Resume monitoring')
+        self.window.update_monitor_freshness()
+
+    def monitor_status(self, name, details):
+        if name == 'monitor_error':
+            instrument = details['instrument']
+            self.connected.discard(instrument)
+            self.window.panels[instrument].set_connected(False)
+            self.window.panels[instrument].show_error(details['error'])
+            self.update_ready()
+        elif name == 'monitor_scope_unavailable':
+            self.window.monitor_channels.setText('Signal Display unavailable: ' + details['error'])
 
     def stop(self):
         self.stop_event.set()

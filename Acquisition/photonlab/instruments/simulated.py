@@ -12,13 +12,18 @@ class SimulatedInstrument:
         self.fail_read, self.stale, self.incomplete, self.change_settings = False, False, False, False
         self.settings = ({
             'firmware': 'SIMULATED', 'controller': 'SIMULATED',
+            'ctl:wavelength-set': 1510., 'ctl:wavelength-act': 1510.,
+            'ctl:wavelength-min': 1500., 'ctl:wavelength-max': 1640.,
+            'wide-scan:speed-min': .01, 'wide-scan:speed-max': 20.,
+            'wide-scan:recorder-stepsize-set': .01, 'scope:timescale': 1.,
+            'wide-scan:value-unit': 'nm',
             'wide-scan:scan-begin': 1510., 'wide-scan:scan-end': 1511.,
             'wide-scan:speed': 2., 'wide-scan:duration': .5,
             'wide-scan:recorder-stepsize': .01, 'wide-scan:continuous-mode': False,
             'recorder:inputs:channel1:signal': 1, 'recorder:inputs:channel2:signal': 2,
             'recorder:inputs:channelx:signal': 0,
         } if name == 'toptica' else {
-            'autorange': 1, 'range_W': .01, 'averaging_count': 10,
+            'autorange': 1, 'current_autorange': 1, 'range_W': .01, 'averaging_count': 10,
             'averaging_time_s': .01, 'wavelength_nm': 1510.,
             'responsivity_A_W': .8, 'attenuation': 0., 'analog_slope': 1.,
             'input_filter': 0, 'dark_offset': 0., 'current_range_A': .01,
@@ -33,11 +38,36 @@ class SimulatedInstrument:
         self.connected = False
 
     def read_settings(self):
+        self.calls.append('read_settings')
         result = copy.deepcopy(self.settings)
+        result['simulation'] = True
         if self.change_settings and self.scan_count:
             result['wide-scan:speed'] = 3.
         result['verified_at_unix'] = time.time()
         return result
+
+    def settings_capabilities(self):
+        from .settings import SettingSpec
+        if self.name == 'toptica':
+            definitions = [('ctl:wavelength-set', 1500., 1640.), ('wide-scan:scan-begin', 1500., 1640.),
+                           ('wide-scan:scan-end', 1500., 1640.), ('wide-scan:speed', .01, 20.),
+                           ('wide-scan:duration', .05, 100.), ('wide-scan:recorder-stepsize-set', .000001, 1.),
+                           ('scope:timescale', .000001, 1000.)]
+            specs = [SettingSpec(key, key, minimum=low, maximum=high, source='SIMULATED') for key, low, high in definitions]
+        else:
+            specs = [SettingSpec('autorange', 'Power autorange', kind='bool', source='SIMULATED'),
+                     SettingSpec('range_W', 'Power range', minimum=.000001, maximum=1., source='SIMULATED'),
+                     SettingSpec('averaging_count', 'Averaging count', kind='int', minimum=1, maximum=32767, source='SIMULATED'),
+                     SettingSpec('wavelength_nm', 'Wavelength correction', minimum=400., maximum=2000., source='SIMULATED')]
+        return dict(actual=self.read_settings(), editable=specs, unavailable={'channels': 'Signal ID enumeration deliberately not guessed'}, hardware_validation='SIMULATION')
+
+    def apply_settings(self, proposed):
+        from .settings import apply_verified
+        def write(key, value):
+            self.calls.append(('write', key, value))
+            self.settings[key] = value
+            return 0
+        return apply_verified(proposed, self.settings_capabilities()['editable'], self.read_settings, write)
 
     def read(self):
         self.calls.append('read')
@@ -45,7 +75,7 @@ class SimulatedInstrument:
             raise ConnectionError('Simulated connection loss')
         if self.name == 'thorlabs':
             return dict(power_W=2.5e-4, current_A=2e-4, power_timestamp=time.time(), current_timestamp=time.time())
-        return dict(wavelength_actual_nm=1510., wavelength_set_nm=1510., timestamp=time.time())
+        return dict(wavelength_actual_nm=self.settings['ctl:wavelength-set'], wavelength_set_nm=self.settings['ctl:wavelength-set'], timestamp=time.time())
 
     def scan_status(self):
         active = self.scan_started is not None and time.monotonic() - self.scan_started < .35
@@ -85,6 +115,7 @@ class SimulatedInstrument:
 
 def simulated_registry():
     registry = InstrumentRegistry()
+    registry.simulation = True
     for name in ('toptica', 'thorlabs'):
         registry.register(name, lambda n=name: SimulatedInstrument(n))
     return registry

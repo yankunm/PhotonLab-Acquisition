@@ -221,7 +221,7 @@ class GuiTests(unittest.TestCase):
         import pyqtgraph as pg
         from photonlab.analysis.convergence import SpectralConvergence
         self.window.show()
-        self.window.tabs.setCurrentWidget(self.window.stats_page)
+        self.window.tabs.setCurrentIndex(1)
         APP.processEvents()
         analysis = SpectralConvergence()
         for value in [1., 1.01, .99, 1., 1.]:
@@ -314,7 +314,8 @@ class GuiTests(unittest.TestCase):
         self.controller.history_timer.stop()
         event = QtGui.QCloseEvent()
         PhotonLabWindow.closeEvent(self.window, event)
-        self.assertTrue(event.isAccepted())
+        self.assertTrue(self.wait(lambda: all(not worker.thread.is_alive() for worker in self.controller.workers.values())))
+        self.assertFalse(self.controller.timer.isActive())
         self.assertTrue(all(not worker.thread.is_alive() for worker in self.controller.workers.values()))
 
     def test_shutdown_blocks_pending_operations(self):

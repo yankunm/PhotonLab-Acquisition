@@ -1,0 +1,1 @@
+PASS: existing invalid release-local venv was repaired through local pip path before shared environment selection. Offline isolated test; no machine environment modified. Two doctor calls: failure before repair, success after.
