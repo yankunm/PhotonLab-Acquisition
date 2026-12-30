@@ -6,6 +6,12 @@
   "note": "Manifest covers every other distributed file. Archive SHA-256 covers this manifest too.",
   "files": [
     {
+      "path": ".gitattributes",
+      "size": 9,
+      "sha256": "8b9c3028d6467ff3be7c793141927841d70f47f52d0590677438f488ca154992",
+      "review": "source/document text review"
+    },
+    {
       "path": ".gitignore",
       "size": 86,
       "sha256": "5b02719731713ad9ce7a94bfec51e2feb588fba690d47bb9e410b065193728da",
