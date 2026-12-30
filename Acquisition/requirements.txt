@@ -1,0 +1,7 @@
+numpy==1.26.4
+scipy==1.13.1
+PyQt5==5.15.11
+pyqtgraph==0.13.7
+toptica-lasersdk==3.3.0
+pyserial==3.5
+ifaddr==0.2.0
