@@ -1,9 +1,9 @@
-﻿import time
+import time
 from threading import Event
 import math
 import hashlib
 import json
-from photonlab.storage.history import validate_trace, stable_settings
+from photonlab.storage.history import validate_trace, stable_settings, normalized_settings
 from photonlab.analysis.uncertainty import observed_motion_intervals
 
 from .recorder import ContinuousRecorder
@@ -41,6 +41,7 @@ class AcquisitionCoordinator:
     def settle(self, target, tolerance, duration, timeout):
         laser = self.workers["toptica"]
 
+        self.emit("phase", name="Wavelength settling")
         self.emit("settling", target=target)
 
         return wait_until_stable(
@@ -105,7 +106,7 @@ class AcquisitionCoordinator:
             before = self.snapshot()
             if any(values.get('simulation', False) is True for values in before.values()):
                 self.store.context['simulation'] = True
-            if self.compatibility and stable_settings(before) != self.compatibility['settings']:
+            if self.compatibility and normalized_settings(before) != self.compatibility['settings']:
                 raise RuntimeError('Instrument settings changed after confirmation')
             old_digest = None
             if initial.get('recorded_samples', 0) > 0:
@@ -246,12 +247,14 @@ class AcquisitionCoordinator:
                             result[name]["error"]
                         )
 
+                self.emit('phase', name='Native recorder retrieval')
                 result['native_retrieval_started_unix_s'] = time.time()
                 trace = laser.call(
                     "read_wide_scan", timeout=60
                 )
                 result['native_retrieval_finished_unix_s'] = time.time()
 
+                self.emit('phase', name='Raw file writing / scientific QC')
                 path = self.store.save_trace(
                     number,
                     "TOPTICA_WideScan",
@@ -264,19 +267,33 @@ class AcquisitionCoordinator:
                 )
                 result['native_channels'] = trace['channels']
                 result['native_keys'] = list(trace['data'])
-                validate_trace(trace, before['toptica'])
+                result['raw_acquisition'] = 'captured'
+                quality_error = ''
+                try:
+                    coverage_report = {}
+                    validate_trace(trace, before['toptica'], coverage_report)
+                    from photonlab.analysis.wavelength import prepare_wavelength
+                    channel = lambda label, unit: next(k for k, ch in trace['channels'].items() if ch == {'name': label, 'unit': unit})
+                    _, _, result['wavelength_qc_diagnostics'] = prepare_wavelength(
+                        trace['data'][channel('CTL Wavelength', 'nm')], trace['data'][channel('Fine In 1', 'V')])
+                    result['wavelength_qc_diagnostics'].update(coverage_report)
+                except ValueError as exc:
+                    quality_error = str(exc)
+                result['scientific_qc'] = {'accepted': not bool(quality_error), 'reason': quality_error,
+                                           'policy': 'ordered-forward-v1'}
+                result['analysis_eligible'] = not bool(quality_error)
                 new_digest = hashlib.sha256(json.dumps(trace, sort_keys=True).encode()).hexdigest()
                 if old_digest is not None and new_digest == old_digest:
                     raise RuntimeError('Recorder content unchanged; freshness not established')
 
                 result["settings_after"] = self.snapshot()
                 result['motion_hints'] = observed_motion_intervals(result['observed_scan_states'], initial['scan-begin'], initial['scan-end'])
-                if stable_settings(result['settings_after']) != stable_settings(before):
+                if normalized_settings(result['settings_after']) != normalized_settings(before):
                     raise RuntimeError('Instrument settings changed during acquisition')
                 result['validation'] = {
-                    'accepted': True, 'scan_activation_observed': seen_active,
+                    'accepted': not bool(quality_error), 'scan_activation_observed': seen_active,
                     'recorder_content_changed': old_digest is None or new_digest != old_digest,
-                    'native_coverage_checked': True,
+                    'native_coverage_checked': not bool(quality_error),
                     'freshness_evidence': 'scan activation and changed/previously empty recorder; hardware validation pending',
                     'digital_window': 'includes return; not wavelength-aligned',
                     'calibration': 'raw voltage; no voltage-to-power conversion applied',
@@ -317,12 +334,13 @@ class AcquisitionCoordinator:
                         status = "failed"
                         result[name + "_error"] = str(exc)
 
+                self.emit('phase', name='Metadata finalization')
                 self.store.finalize(
                     number,
                     status,
                     result
                 )
-                if status == 'complete':
+                if status == 'complete' and result.get('analysis_eligible', False):
                     self.emit('sweep_saved', acquisition_id=number, trace=trace)
 
                 self.emit(
@@ -332,7 +350,7 @@ class AcquisitionCoordinator:
                     result=result
                 )
 
-            if status != "complete":
+            if status != "complete" or result.get("analysis_eligible") is False:
                 break
 
         self.emit("series_finished")

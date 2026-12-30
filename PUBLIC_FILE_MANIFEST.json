@@ -1,6 +1,6 @@
 {
-  "release": "v0.4-dev",
-  "scope": "Every distributed file except this manifest; archive checksum includes this manifest.",
+  "release": "v0.5-dev",
+  "build_stage": "reviewed release source; application bytes unchanged from validated candidate",
   "files": [
     {
       "path": ".gitattributes",
@@ -14,78 +14,93 @@
     },
     {
       "path": "Acquisition/CHANGELOG.md",
-      "size": 901,
-      "sha256": "ab9e81a162a0dd4cdcfe05861954e0dac97ef4cdc1442ce1f5f1b8168fffb0a5"
+      "size": 1616,
+      "sha256": "2e12e31a1e285925e9d4184dcda017ba2ec8515c1f1d2ffd9cd9cd80e96d5c6e"
     },
     {
       "path": "Acquisition/DEVELOPMENT_REPORT.md",
-      "size": 1630,
-      "sha256": "3aa9a8d36c97bd72ba1ae780271a3cdb077ebda5ba9cfe40758a6c57ab2bb2a9"
+      "size": 2304,
+      "sha256": "7da339353e2c4b9d25669cd90490052a928997506dfe291c914ab56aa7ad083c"
     },
     {
       "path": "Acquisition/HARDWARE_VALIDATION.md",
-      "size": 4676,
-      "sha256": "1c50f38d6be8f06f504c81bc8ae46e8c49fc4a0aff19e40fcf7928d530c8458e"
+      "size": 5888,
+      "sha256": "a9cdb782bacc7bd07a6588c0af3e00c800223bffa4f89ee0839cf89a82729ebd"
     },
     {
       "path": "Acquisition/INSTRUMENT_API_MATRIX.md",
-      "size": 6567,
-      "sha256": "e5cf208da4d843b37585a75f0800e1adf53c93ac4d1ffca461cb02e28a18dc58"
+      "size": 6610,
+      "sha256": "9bf839c28cae3c34ea16dbbe09e5b3f77effd026820f7b312766b09c0523b529"
     },
     {
       "path": "Acquisition/KNOWN_LIMITATIONS.md",
-      "size": 1869,
-      "sha256": "ee4eb36d10d46b3602cf390ffd0ae448b9c90aabe44f33cd121f0c64e6cecd6d"
+      "size": 1847,
+      "sha256": "256b8ad6e898f00ce3ef0e31be18aa16c20b9b5cc1f510278488492fa5fade78"
     },
     {
       "path": "Acquisition/PACKAGING.md",
-      "size": 1548,
-      "sha256": "ebee70126e13c3ea3bdfc0546c6b44cc3e141251915dd41d948e6503da70c956"
+      "size": 1230,
+      "sha256": "4a0ccd6e939dea386cd7565f41d07b80f1c49cfa5ae240bc9d60632b7281d5a2"
     },
     {
       "path": "Acquisition/PERFORMANCE.json",
-      "size": 3805,
-      "sha256": "12a0a698d3cbcfdf6ebc8fe79c06500184ae8d6ac5ee39c8d4f8c9e18fb3d4c8"
+      "size": 3188,
+      "sha256": "3a9be1b8b34860aaaf8ac380472887427faee4a6e6d2bb0dab4648a02302a9e2"
     },
     {
       "path": "Acquisition/PERFORMANCE.md",
-      "size": 1436,
-      "sha256": "0825bd4b7b42d94d2e2fe758b6a17ea087d11ce929d93697e6962dcca670219c"
+      "size": 1226,
+      "sha256": "3389f2a55aafab468a41cd48d2b5dad5b405ce6771986cb98fb1f95f4637cd32"
     },
     {
       "path": "Acquisition/README.md",
-      "size": 10133,
-      "sha256": "4714743bccb674b9671d5ab646266413fbf2bbaa0d23e1af0620a6074adc41f1"
+      "size": 10812,
+      "sha256": "e693b64af3fea97d9064c87bef32eda1b7b6422fd937c8a6ac65ac84dde31628"
     },
     {
       "path": "Acquisition/REQUIREMENTS_SUMMARY.md",
-      "size": 3590,
-      "sha256": "14669fb27cc8d9acb3956c840b8a0afec65a46fa1fa9423824eaa7025bf3daf6"
+      "size": 3687,
+      "sha256": "3a505dfa5398cd556598c7552b1e97adf561ea723ba3715f6cc84335b432a5dc"
+    },
+    {
+      "path": "Acquisition/REQUIREMENTS_V05.md",
+      "size": 2060,
+      "sha256": "70d3cda6160d3bbc01eb06dde4d98de92b2a6d7db42743414b167d865da7ef80"
     },
     {
       "path": "Acquisition/REVIEW.md",
-      "size": 2047,
-      "sha256": "4afa86d9993ce0cba54c00ffbe82dafeda4c70b62830ba89c5aad45eeaa30f51"
+      "size": 1865,
+      "sha256": "8c853411881546980ca65ab5a94bee6e0e50c38a2a4f7b28da5456a506034892"
     },
     {
       "path": "Acquisition/SCIENTIFIC_VALIDATION.md",
-      "size": 5638,
-      "sha256": "3849fb1052696e4472a5580abab431bf804271dd472dd30eff411ae813d6b9bc"
+      "size": 5928,
+      "sha256": "e8bc8eb3d90ebcc9ad5a9df74b398f5cbbe757a150b1cb51e6a4c471222805c1"
     },
     {
       "path": "Acquisition/SOAK.json",
-      "size": 13876,
-      "sha256": "399d7f558c3b694edfff70f19695d0fc0be0ba954586f34a1e2731e7c2454588"
+      "size": 3215,
+      "sha256": "dde4ebda34ac4dece79384f3f687a23dd8c18ed21a076961b202544bc22deda8"
     },
     {
       "path": "Acquisition/SOAK.md",
-      "size": 2602,
-      "sha256": "aa618b078e3a1a18d9fb2819ca38c9b45f4eb3afe517d9557e7191a6f72d9018"
+      "size": 1066,
+      "sha256": "a99b51ebe659bd4fd5cc062809c9de37c17d5be6d33de392e30d184f93c70b43"
+    },
+    {
+      "path": "Acquisition/V05_SCIENTIFIC_REVIEW.md",
+      "size": 5894,
+      "sha256": "e58b65f163cd69163d8c12a705c5dac40d9f1c9e2594cbebd79c11f4a2fa47f9"
+    },
+    {
+      "path": "Acquisition/V05_TIMING.md",
+      "size": 1969,
+      "sha256": "423e43c1800d45edfd75e5caacd9b8f3dffdc666b5851f98a1b95ea42df91438"
     },
     {
       "path": "Acquisition/build_standalone.ps1",
-      "size": 1631,
-      "sha256": "eb4fece1a50e5f2df7ee7dbb376ec045757e7dbafa6b90768ba5a351a689b473"
+      "size": 1651,
+      "sha256": "bd5589b644bcea9fe9637cfd378a4b99627e18177a11fd2972bd425516869dc8"
     },
     {
       "path": "Acquisition/config.example.json",
@@ -95,12 +110,12 @@
     {
       "path": "Acquisition/create-shortcut.ps1",
       "size": 702,
-      "sha256": "4096489c6895c9418a04a449da222b93e40717d2c921df201a37dd2a66e0e1e7"
+      "sha256": "e6773b85428ee1755512eeae9efd621a988204a3969105d65e327bdb76815e47"
     },
     {
       "path": "Acquisition/doctor.py",
-      "size": 3144,
-      "sha256": "ba69f486db023f8782e2152692575e68cf0d2dc75f8bdf91d3bb31fbcd82ad68"
+      "size": 3223,
+      "sha256": "510e194c350b8d51db510d63ee149c25a79dd9044b5900015328794c04346dfe"
     },
     {
       "path": "Acquisition/laser_controller.py",
@@ -119,8 +134,8 @@
     },
     {
       "path": "Acquisition/photonlab/__init__.py",
-      "size": 24,
-      "sha256": "1c1ae258e884b274830d80a28b951e3a4f2a4ca30428ad9ccb29caabade4f63b"
+      "size": 25,
+      "sha256": "69334c12ad7249f0b5c9f35237e0d1141db3143891e060c0a899d18f5d71cc50"
     },
     {
       "path": "Acquisition/photonlab/acquisition/__init__.py",
@@ -129,18 +144,18 @@
     },
     {
       "path": "Acquisition/photonlab/acquisition/coordinator.py",
-      "size": 12454,
-      "sha256": "9e74639216b164d76b29497ff2ff2fd5f30d4eacd26b57544c4d6e03c262ffdb"
+      "size": 13897,
+      "sha256": "453062c1a5000b34ef7da32770b2f6b42ebc5bb6e1bfe7b7cbf087c1d5a2d746"
     },
     {
       "path": "Acquisition/photonlab/acquisition/monitor.py",
-      "size": 1938,
-      "sha256": "aa0e459f729992185f9d45a718514ff784748e95c96570e3b57bcad854e942f6"
+      "size": 1976,
+      "sha256": "b0518410fcbf21219a194e2f99bf11739ac90bd098fbdc28f10ce71f84325f48"
     },
     {
       "path": "Acquisition/photonlab/acquisition/progress.py",
-      "size": 1356,
-      "sha256": "873d689058b6e745f75733a2a621a96296a8903f052f16a1b54ce526455178e4"
+      "size": 2011,
+      "sha256": "02b971f040793cb69803ddc2c505eacb4385bbffeacf89f37e46f23b8351856b"
     },
     {
       "path": "Acquisition/photonlab/acquisition/recorder.py",
@@ -158,6 +173,11 @@
       "sha256": "687b5f1e5d5d30cbed09c3482b43fd65d95fb38218c6bf6e69b68599afe474ed"
     },
     {
+      "path": "Acquisition/photonlab/acquisition/timing.py",
+      "size": 2967,
+      "sha256": "03013be504809a517fb49a3b7b940e57e82ea455f39185f2fc61a7496e7f45f9"
+    },
+    {
       "path": "Acquisition/photonlab/acquisition/worker.py",
       "size": 5001,
       "sha256": "7cb97dc02e89eb9cb3be4f64c75cf183abaa8f7ad133d972d0127c744443ef47"
@@ -169,13 +189,18 @@
     },
     {
       "path": "Acquisition/photonlab/analysis/convergence.py",
-      "size": 9600,
-      "sha256": "aec2cf6af35cfa1ef178b65d545f7a723d9034dbfb216d1cd962af796a3542f1"
+      "size": 9785,
+      "sha256": "4da9a4638c56c9e9b8718024b22d0cf2414ed1c00b5e40d5c886a006514f4dc5"
     },
     {
       "path": "Acquisition/photonlab/analysis/uncertainty.py",
-      "size": 2863,
-      "sha256": "9803604f88b30455cddf0af94ec16cdefc1d80b300e97090be58d8d9b270a807"
+      "size": 2925,
+      "sha256": "20bce5b06bfc9f8cab2430bd6d2988ac5fc560895ef8a91aaf64c1f67b3bc0de"
+    },
+    {
+      "path": "Acquisition/photonlab/analysis/wavelength.py",
+      "size": 2820,
+      "sha256": "64bbfd71dfdbb1026f250c123405e28b9aacac572582bfd279a5d84cff7eea39"
     },
     {
       "path": "Acquisition/photonlab/gui/__init__.py",
@@ -194,18 +219,23 @@
     },
     {
       "path": "Acquisition/photonlab/gui/controller.py",
-      "size": 36881,
-      "sha256": "5e9da40a8a371bdca0713a2b3839852d4cfd72caef5c3d681b314d611059121e"
+      "size": 38138,
+      "sha256": "8479dd2178c1709cf92100c66f05af004bddeb608214bb945fd3c6e95e07e7dd"
     },
     {
       "path": "Acquisition/photonlab/gui/instrument_panel.py",
-      "size": 4527,
-      "sha256": "9adcf800fd66304e623ff543f92b9935e3fedf07ef4c7ce3e839a3e1efd3556b"
+      "size": 6917,
+      "sha256": "fbce3a7566dfb9ecce125a0edc0b770f08a0f196230f2d775d050516904ddb77"
     },
     {
       "path": "Acquisition/photonlab/gui/main_window.py",
-      "size": 29098,
-      "sha256": "e03c65b3588cb456539997bc05534f4d73185364f2b45684bb89652870c8304a"
+      "size": 29998,
+      "sha256": "d4edd774f3fc5edda144ec5e5d8fb5924a4237e104bb543276952b40cf7d5750"
+    },
+    {
+      "path": "Acquisition/photonlab/gui/overlays.py",
+      "size": 2264,
+      "sha256": "9f6e648a1ad50cf1c0aaf34241603272bfcdd9dc0492ec130e7ca900de12677f"
     },
     {
       "path": "Acquisition/photonlab/gui/plotting.py",
@@ -214,13 +244,13 @@
     },
     {
       "path": "Acquisition/photonlab/gui/settings_dialog.py",
-      "size": 4611,
-      "sha256": "2d5730574c715ef24ac4acddb6d71e17a2d3c8949fa981c53fa156cb57f85959"
+      "size": 5623,
+      "sha256": "7c6c53f60b243eb78225b113f7daf1c4c45351ea820bf77c7cc1c335cefb2676"
     },
     {
       "path": "Acquisition/photonlab/gui/v3_features.py",
-      "size": 24683,
-      "sha256": "1c38764d8f1e6cf24b359a2a708008588a445ffbde0cefd1d01500869ed63394"
+      "size": 26390,
+      "sha256": "936208ae27670f205bb807aaf869dea3292217c02a1abe29912d18b4e9dc24e3"
     },
     {
       "path": "Acquisition/photonlab/gui/v4_features.py",
@@ -244,8 +274,8 @@
     },
     {
       "path": "Acquisition/photonlab/instruments/settings.py",
-      "size": 4363,
-      "sha256": "b57d38753aa855923ee24050f2e9818c9abfbf5b34d9217f05eb54dd9d5df465"
+      "size": 4456,
+      "sha256": "d743cd3a251399d11f19293215650da2ee52de9f106aeca14354b6f73f9b9a24"
     },
     {
       "path": "Acquisition/photonlab/instruments/simulated.py",
@@ -279,8 +309,8 @@
     },
     {
       "path": "Acquisition/photonlab/storage/history.py",
-      "size": 12509,
-      "sha256": "3af4c0692b4a425171e43cae6c2e2a2914b4eb3ec827bb1fc785c6c90df95669"
+      "size": 17882,
+      "sha256": "653557f7876ebad040add91136349474291c8fbe068d53af31dc23ddba3093cc"
     },
     {
       "path": "Acquisition/power_config.py",
@@ -314,18 +344,18 @@
     },
     {
       "path": "Acquisition/tests/capture_simulated_gui.py",
-      "size": 7668,
-      "sha256": "f45f2d0204ad04955065d23342b06aa4feada39c4aaa97b2a7c2e080f7250214"
+      "size": 8592,
+      "sha256": "f1e4f4c8fbbfdde18a50d8b6c39f7fd36203d17707676c0efc6189ef90f943a5"
     },
     {
       "path": "Acquisition/tests/soak_simulated.py",
-      "size": 6721,
-      "sha256": "0037010fac092360b99548454312dec0df3c40dcfb741f7435f4316a561052f5"
+      "size": 6841,
+      "sha256": "dbb92fb42785427612f36ff19f4ec6847353a5371b7d43e57f62c87d250bc363"
     },
     {
       "path": "Acquisition/tests/test_acquisition.py",
-      "size": 9205,
-      "sha256": "408239e60fd8d64724ee70337d839d160867e507286f28dc80a9ec196c791080"
+      "size": 9376,
+      "sha256": "2d935d55feafb6fd43f82ef6d731b46a3bccfb4ccb427ab2759d151fab8ec361"
     },
     {
       "path": "Acquisition/tests/test_driver_contracts.py",
@@ -349,18 +379,18 @@
     },
     {
       "path": "Acquisition/tests/test_v04_adapters_uncertainty.py",
-      "size": 4535,
-      "sha256": "d9b3a9bc9bb3cc3465c3888f4ef02adbe3d72f97f4dba51617b7d122752bc935"
+      "size": 4617,
+      "sha256": "46e18f0d3ef4027fabfe13fedb842e8e898875a7eaacd5945026c68b800315c3"
     },
     {
       "path": "Acquisition/tests/test_v04_gui.py",
-      "size": 9399,
-      "sha256": "4b8f3f7d2c2aa51cbd02ce92da414b9f921b15f12a151283985bb1ced2761412"
+      "size": 9589,
+      "sha256": "875a2ff8b7eebcca784f65674e8510d00f56753aaeaed2854aaf0c07bae5364c"
     },
     {
       "path": "Acquisition/tests/test_v04_installation.py",
-      "size": 5350,
-      "sha256": "b39968ee68d632a8091a74a52b9eb8d3edfa65c4f9f4ea7aed8f6fd199fb389d"
+      "size": 5448,
+      "sha256": "dbed6021cb2443aaa973a617616e576995be5bb2b187561db317d42a8d7d67ab"
     },
     {
       "path": "Acquisition/tests/test_v04_monitor_history.py",
@@ -378,9 +408,24 @@
       "sha256": "4321f58da7f5758d02485b6a3367840cd471a525edc764d03bd779497df3681a"
     },
     {
+      "path": "Acquisition/tests/test_v05_gui.py",
+      "size": 3604,
+      "sha256": "bc2071707ad0291533f55f1f66b2230915d64e6175ed4fac362010ee7dd08dfe"
+    },
+    {
+      "path": "Acquisition/tests/test_v05_science_timing.py",
+      "size": 10657,
+      "sha256": "2e1a92caed286095474e8a1b6c95e3acf77b75f824aedbf53f6d196a670ed75f"
+    },
+    {
       "path": "Acquisition/thorlabs.py",
       "size": 7835,
       "sha256": "1dc94174e18bf16b8b4165671a2213c009ca9fa5613aa968044fb1ab19bcf191"
+    },
+    {
+      "path": "Acquisition/tools/inspect_native_offline.py",
+      "size": 2760,
+      "sha256": "7b353a2629a11be8648502b4e509368f0b961d4e4c1f3104d4b5cad7fc0a3e15"
     },
     {
       "path": "Acquisition/update.bat",
@@ -389,38 +434,38 @@
     },
     {
       "path": "Acquisition/update.ps1",
-      "size": 4319,
-      "sha256": "7ea8ebbd94a1f1b93195205111e591f534c771f7f9a0d75e3ff513261609dc7b"
+      "size": 4378,
+      "sha256": "190f9a363c8f20d7d038d8864f5feeff848c639a1ba53077dc1de94384f275b5"
     },
     {
       "path": "CLEAN_ENV_TEST_RESULTS.txt",
-      "size": 12853,
-      "sha256": "837a9ab4e2ca5abbbc4c6486533ce51464a29166dccca43fe63d8f4861a90f5b"
+      "size": 16396,
+      "sha256": "c58f5469d751f97ad5dd66d3ac50d6c7ccc5e5c0dc79a0603c5b7a39c80ffb30"
     },
     {
       "path": "README.md",
-      "size": 665,
-      "sha256": "a4a51f86bbff40632267d8e5afe41019e7ea391c4433c77388ccc2faf3d0400a"
-    },
-    {
-      "path": "SETUP_REPAIR_VALIDATION.txt",
-      "size": 228,
-      "sha256": "15bd241ab4796b92532827043b4221c562505a78753a2b485f0526548aabb163"
+      "size": 749,
+      "sha256": "4b9ad968d61317c852c639647f320a43fcdc6bac624deb26438870560b4ca5d4"
     },
     {
       "path": "TEST_RESULTS.txt",
-      "size": 12853,
-      "sha256": "f65130671484fb3e320b3a4ccfd4114e0cccc917bc434eaa384ccc12a877e909"
+      "size": 16396,
+      "sha256": "df63b5facdbf34f8a256efa6f90aac4acbc2a5e456f05a3567b571a1a7b13067"
     },
     {
       "path": "VALIDATION.md",
-      "size": 2330,
-      "sha256": "b5c73c97cb0286b5431edf1d4e8f262e96124403bd733fe3c06ff896b78f9052"
+      "size": 1423,
+      "sha256": "6b212410b0948f5959d1ba0e7d7e4c93b39410ed158a33e93386ead078a56680"
     },
     {
       "path": "screenshots/1024x768-100/acquisition-simulated.png",
-      "size": 81293,
-      "sha256": "4b5eddf91e97b391593eb5faba5efd8e0965f120c88d7dfeebc35b6b77edbb56"
+      "size": 82273,
+      "sha256": "21312dea38f4ac2f7741340e77ba988bbc31f2f70614b5a0a5b90cdac1782ecd"
+    },
+    {
+      "path": "screenshots/1024x768-100/advanced-settings-overlay-simulated.png",
+      "size": 19901,
+      "sha256": "1b50b724a204f018b616601c866eaee6ba6b86b9f30eddd64109497d86aa9ffa"
     },
     {
       "path": "screenshots/1024x768-100/completion-simulated.png",
@@ -429,13 +474,13 @@
     },
     {
       "path": "screenshots/1024x768-100/convergence-simulated.png",
-      "size": 88352,
-      "sha256": "1b5db5f9e9b0deebee8d3c12ff38b1699f6b988dbdf041d9589e5860725ab634"
+      "size": 89297,
+      "sha256": "5a0142c21b26bdfc9b2a80a0a01d0c0bd5e505279c675ea608772d06e230dd21"
     },
     {
       "path": "screenshots/1024x768-100/instrument-settings-simulated.png",
-      "size": 39630,
-      "sha256": "0cdd26faa2820d9b3f884a7e0cf074493b0c941d4f4d736fc78fab3b17cb1050"
+      "size": 42291,
+      "sha256": "b4f2028046c6d72260c899afc743919102df207d2f2b09707fcdfe6b9ce2f66a"
     },
     {
       "path": "screenshots/1024x768-100/layout-metrics.json",
@@ -444,18 +489,33 @@
     },
     {
       "path": "screenshots/1024x768-100/monitor-simulated.png",
-      "size": 74142,
-      "sha256": "446540bd0adc0f3d7962128eb1e56cf906610b013871d2f168ecada6a73ac31c"
+      "size": 74171,
+      "sha256": "f298e71332cac0ae18e8e63f95e57865acf5b8bc329c3bc52d7a637216a6bdce"
     },
     {
       "path": "screenshots/1024x768-100/start-confirmation-simulated.png",
-      "size": 28958,
-      "sha256": "c24314d8b146a1e694dae2cb3de886345f0291c011beb615720d95937098359d"
+      "size": 32525,
+      "sha256": "b01b53c1dd0d763b158062e4e5d5b9c651ad3c7dbcd7541362811dccb624e58c"
+    },
+    {
+      "path": "screenshots/1024x768-100/thorlabs-actual-settings-overlay-simulated.png",
+      "size": 55135,
+      "sha256": "ea823aa2dc1b3534e8ac35e7143fb231ee3dd80e568384aee0bc9717ec18c87a"
+    },
+    {
+      "path": "screenshots/1024x768-100/toptica-actual-settings-overlay-simulated.png",
+      "size": 53426,
+      "sha256": "69e1bac7d07e653e22b15de9ecdd81bead93eddc80f58a9ade2f45bc79855e76"
     },
     {
       "path": "screenshots/1280x800-150/acquisition-simulated.png",
-      "size": 164957,
-      "sha256": "b4291dce5c493333015b7f5cab984894e5de7d84830a4f3cfc60d1f1eb765133"
+      "size": 165865,
+      "sha256": "20c69cf0e819c2ac78e3bf8deb0b1a097c4b260edbee41fb64704b7faf49b866"
+    },
+    {
+      "path": "screenshots/1280x800-150/advanced-settings-overlay-simulated.png",
+      "size": 36732,
+      "sha256": "c1c53c4fcfc85fb522ee8c6c240f8308a3479cacfd2349430dbc99065c9f7888"
     },
     {
       "path": "screenshots/1280x800-150/completion-simulated.png",
@@ -464,13 +524,13 @@
     },
     {
       "path": "screenshots/1280x800-150/convergence-simulated.png",
-      "size": 175016,
-      "sha256": "7c4200e29b415e8169651d17258f4550f6f718d7f5d92f38c23da704212c0818"
+      "size": 176635,
+      "sha256": "347dc59dfec35aa220d950e292e7f6da55babf249c4d944a1fb636271138f7cd"
     },
     {
       "path": "screenshots/1280x800-150/instrument-settings-simulated.png",
-      "size": 73208,
-      "sha256": "7b48ae95c6d89f6d37468c1f247ef914d5a64a96c89c2c32150868efb1e337b1"
+      "size": 50561,
+      "sha256": "6ae92715a23382a4f265e9af76d90f84a17d05927fb54c52d35dcae19981d834"
     },
     {
       "path": "screenshots/1280x800-150/layout-metrics.json",
@@ -479,18 +539,33 @@
     },
     {
       "path": "screenshots/1280x800-150/monitor-simulated.png",
-      "size": 149666,
-      "sha256": "9ddf585865ef6de7374ca1293736df5cf4fc7ee112eaa309eb2d0b288b38fa6d"
+      "size": 148859,
+      "sha256": "4b298c8a70211d88631eacd3096a27aebfb1b29382112c84fdfa3e8979126241"
     },
     {
       "path": "screenshots/1280x800-150/start-confirmation-simulated.png",
-      "size": 52829,
-      "sha256": "59266354500f0b235cd27b0da71b005f7318e1964e35bb8187ef5c78eb678d85"
+      "size": 60333,
+      "sha256": "b4e86afad351a571554c4c74ae28524c7dd2d36e2c9480a1a1dc7428e2cf1383"
+    },
+    {
+      "path": "screenshots/1280x800-150/thorlabs-actual-settings-overlay-simulated.png",
+      "size": 102879,
+      "sha256": "a42f366c38b6444676b413263fca4870ada69bbe2205c749a7d08d785b95fafc"
+    },
+    {
+      "path": "screenshots/1280x800-150/toptica-actual-settings-overlay-simulated.png",
+      "size": 100170,
+      "sha256": "916b2ed47c0ef49c15bc580efdf4891266c1081a220e3e59b372b953ff262504"
     },
     {
       "path": "screenshots/1366x768-100/acquisition-simulated.png",
-      "size": 88585,
-      "sha256": "2bd6db072a98fa9c8799f4425cc224a6b62c5549c712bbce827e720f8a35c7bd"
+      "size": 89575,
+      "sha256": "2f7dc22e8306a27b8f1f6459dce067a726bbd6648d4bcf426524a3db9a3ebbfd"
+    },
+    {
+      "path": "screenshots/1366x768-100/advanced-settings-overlay-simulated.png",
+      "size": 19901,
+      "sha256": "1b50b724a204f018b616601c866eaee6ba6b86b9f30eddd64109497d86aa9ffa"
     },
     {
       "path": "screenshots/1366x768-100/completion-simulated.png",
@@ -499,13 +574,13 @@
     },
     {
       "path": "screenshots/1366x768-100/convergence-simulated.png",
-      "size": 92178,
-      "sha256": "fcf321538f43d2461e2e45d5c9df97ac57cad753670e622e0e9ed89d3283a251"
+      "size": 93124,
+      "sha256": "4850d2ba1c9008c77b5612825a1249956c1270eff3497520734c8810062e0c93"
     },
     {
       "path": "screenshots/1366x768-100/instrument-settings-simulated.png",
-      "size": 39630,
-      "sha256": "0cdd26faa2820d9b3f884a7e0cf074493b0c941d4f4d736fc78fab3b17cb1050"
+      "size": 42291,
+      "sha256": "b4f2028046c6d72260c899afc743919102df207d2f2b09707fcdfe6b9ce2f66a"
     },
     {
       "path": "screenshots/1366x768-100/layout-metrics.json",
@@ -514,78 +589,73 @@
     },
     {
       "path": "screenshots/1366x768-100/monitor-simulated.png",
-      "size": 80859,
-      "sha256": "25d3d40df9dbf9ee91431b241f3acf9ea566626636c2bf3c5cc249d6c9d41948"
+      "size": 80890,
+      "sha256": "b4eaffa52b56bd9867724fa5020406887036b9b7d8d145b528580e87970b9501"
     },
     {
       "path": "screenshots/1366x768-100/start-confirmation-simulated.png",
-      "size": 28958,
-      "sha256": "c24314d8b146a1e694dae2cb3de886345f0291c011beb615720d95937098359d"
+      "size": 32525,
+      "sha256": "b01b53c1dd0d763b158062e4e5d5b9c651ad3c7dbcd7541362811dccb624e58c"
     },
     {
-      "path": "screenshots/1500x1060-100/acquisition-simulated.png",
-      "size": 110788,
-      "sha256": "f63f27a0f554f4431e858e69a73bf34b74241cb574d8b3a37f8ae8f6eeecf4da"
+      "path": "screenshots/1366x768-100/thorlabs-actual-settings-overlay-simulated.png",
+      "size": 55143,
+      "sha256": "a42601996ddddbc40bb3c82a37cc1294531b84e34c4ce72404bef118d9476355"
     },
     {
-      "path": "screenshots/1500x1060-100/completion-simulated.png",
+      "path": "screenshots/1366x768-100/toptica-actual-settings-overlay-simulated.png",
+      "size": 53388,
+      "sha256": "5c9082bbcee8f2501f663365c1a7d6b4760108c690ed2174357cd6d1c784a69f"
+    },
+    {
+      "path": "screenshots/1920x1080-100/acquisition-simulated.png",
+      "size": 119184,
+      "sha256": "053f0fb788b20ab11cdce819e820dcdf77fe927b064b7c0f8eac82ead30d5cd5"
+    },
+    {
+      "path": "screenshots/1920x1080-100/advanced-settings-overlay-simulated.png",
+      "size": 19901,
+      "sha256": "1b50b724a204f018b616601c866eaee6ba6b86b9f30eddd64109497d86aa9ffa"
+    },
+    {
+      "path": "screenshots/1920x1080-100/completion-simulated.png",
       "size": 22536,
       "sha256": "3d19cd8ca20deab90f90b4417a6968840c0bbcb387976263a3e6e5c6bb53ee34"
     },
     {
-      "path": "screenshots/1500x1060-100/convergence-simulated.png",
-      "size": 131970,
-      "sha256": "bbda198d1889a84ddb52476832c72d510c427b45e50fa399ac8b6e4224466787"
+      "path": "screenshots/1920x1080-100/convergence-simulated.png",
+      "size": 144741,
+      "sha256": "bed411589e96a71a7a2008e9626de1457ba49a5576ac0bf048bec733867a3ca3"
     },
     {
-      "path": "screenshots/1500x1060-100/instrument-settings-simulated.png",
-      "size": 39630,
-      "sha256": "0cdd26faa2820d9b3f884a7e0cf074493b0c941d4f4d736fc78fab3b17cb1050"
+      "path": "screenshots/1920x1080-100/instrument-settings-simulated.png",
+      "size": 42291,
+      "sha256": "b4f2028046c6d72260c899afc743919102df207d2f2b09707fcdfe6b9ce2f66a"
     },
     {
-      "path": "screenshots/1500x1060-100/layout-metrics.json",
+      "path": "screenshots/1920x1080-100/layout-metrics.json",
       "size": 163,
-      "sha256": "0f170f4cc041912383c1c83e744415775177e9991b7828db7901230f0f489716"
+      "sha256": "b0b4847d68e759c173a2e06aad888b8c2a3eedc4022880eb7b4d6d95ffb4831b"
     },
     {
-      "path": "screenshots/1500x1060-100/monitor-simulated.png",
-      "size": 90497,
-      "sha256": "2d86b8ceee3770808720f66e5955e26d56df35356d91bc1eb9292efe6883119d"
+      "path": "screenshots/1920x1080-100/monitor-simulated.png",
+      "size": 95226,
+      "sha256": "573ad7ad236f79a3eb746be7799eff5d675eef42d2c7c977ca964afe70306df2"
     },
     {
-      "path": "screenshots/1500x1060-100/start-confirmation-simulated.png",
-      "size": 28958,
-      "sha256": "c24314d8b146a1e694dae2cb3de886345f0291c011beb615720d95937098359d"
+      "path": "screenshots/1920x1080-100/start-confirmation-simulated.png",
+      "size": 32525,
+      "sha256": "b01b53c1dd0d763b158062e4e5d5b9c651ad3c7dbcd7541362811dccb624e58c"
     },
     {
-      "path": "screenshots/acquisition-simulated.png",
-      "size": 110788,
-      "sha256": "f63f27a0f554f4431e858e69a73bf34b74241cb574d8b3a37f8ae8f6eeecf4da"
+      "path": "screenshots/1920x1080-100/thorlabs-actual-settings-overlay-simulated.png",
+      "size": 55117,
+      "sha256": "546ed3c6b43f8753958fa7b7ca516f909fe537dce91decda6819387adfcd791d"
     },
     {
-      "path": "screenshots/completion-simulated.png",
-      "size": 22536,
-      "sha256": "3d19cd8ca20deab90f90b4417a6968840c0bbcb387976263a3e6e5c6bb53ee34"
-    },
-    {
-      "path": "screenshots/convergence-simulated.png",
-      "size": 131970,
-      "sha256": "bbda198d1889a84ddb52476832c72d510c427b45e50fa399ac8b6e4224466787"
-    },
-    {
-      "path": "screenshots/instrument-settings-simulated.png",
-      "size": 39630,
-      "sha256": "0cdd26faa2820d9b3f884a7e0cf074493b0c941d4f4d736fc78fab3b17cb1050"
-    },
-    {
-      "path": "screenshots/monitor-simulated.png",
-      "size": 90497,
-      "sha256": "2d86b8ceee3770808720f66e5955e26d56df35356d91bc1eb9292efe6883119d"
-    },
-    {
-      "path": "screenshots/start-confirmation-simulated.png",
-      "size": 28958,
-      "sha256": "c24314d8b146a1e694dae2cb3de886345f0291c011beb615720d95937098359d"
+      "path": "screenshots/1920x1080-100/toptica-actual-settings-overlay-simulated.png",
+      "size": 53362,
+      "sha256": "4603d7fcae56b6207bfa360ba6914355cb054f0bdf808534c082c36e506b94bd"
     }
   ]
 }

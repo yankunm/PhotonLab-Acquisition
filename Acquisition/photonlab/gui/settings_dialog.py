@@ -8,8 +8,10 @@ class SettingsDialog(QtWidgets.QDialog):
         super().__init__(parent)
         self.setWindowTitle('Review and deliberately apply instrument settings')
         self.setWindowFlag(QtCore.Qt.WindowContextHelpButtonHint, False)
-        self.resize(800, 580)
+        screen = self.screen().availableGeometry()
+        self.resize(min(1060, screen.width()-40), min(760, screen.height()-60))
         self.capabilities, self.fields = capabilities, {}
+        self.refresh_requested = False
         layout = QtWidgets.QVBoxLayout(self)
         title = QtWidgets.QLabel('Actual readback → proposed values')
         title.setStyleSheet('font-size: 20px; font-weight: 600;')
@@ -54,7 +56,15 @@ class SettingsDialog(QtWidgets.QDialog):
             self.fields[spec.key] = selected, edit, spec
         form.setColumnStretch(3, 1)
         scroll.setWidget(body)
-        layout.addWidget(scroll, 1)
+        tabs = QtWidgets.QTabWidget()
+        tabs.addTab(scroll, 'Editable fields — select proposed changes')
+        readonly = QtWidgets.QPlainTextEdit()
+        readonly.setReadOnly(True)
+        editable = {spec.key for spec in capabilities['editable']}
+        readonly.setPlainText('Read-only actual values\n\n' + '\n'.join(
+            f'{key}: {value}' for key, value in capabilities['actual'].items() if key not in editable))
+        tabs.addTab(readonly, 'Read-only actual values')
+        layout.addWidget(tabs, 1)
         unsupported = QtWidgets.QPlainTextEdit()
         unsupported.setReadOnly(True)
         unsupported.setPlainText('\n'.join(f'{key}: {reason}' for key, reason in capabilities['unavailable'].items()))
@@ -72,6 +82,13 @@ class SettingsDialog(QtWidgets.QDialog):
         self.apply_button.setAutoDefault(False)
         cancel.clicked.connect(self.reject)
         self.apply_button.clicked.connect(self.validate_and_accept)
+        refresh = QtWidgets.QPushButton('Refresh actual values')
+        style_button(refresh, 'neutral')
+        def reread():
+            self.refresh_requested = True
+            self.reject()
+        refresh.clicked.connect(reread)
+        buttons.addWidget(refresh)
         buttons.addStretch()
         buttons.addWidget(cancel)
         buttons.addWidget(self.apply_button)

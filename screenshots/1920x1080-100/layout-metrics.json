@@ -1,12 +1,12 @@
 {
   "requested_size": [
-    "1500",
-    "1060"
+    "1920",
+    "1080"
   ],
   "actual_size": [
-    1500,
-    1060
+    1920,
+    1080
   ],
   "device_pixel_ratio": 1.0,
-  "top_scroll_height": 359
+  "top_scroll_height": 353
 }

@@ -1,3 +1,5 @@
+> Historical v0.4 scope retained below; current feedback traceability is REQUIREMENTS_V05.md.
+
 # Sanitized requirement and evidence summary
 
 The complete private audit retains 606 entries from the original missions. This summary covers public engineering scope without reproducing private project instructions. Physical validation is pending for every instrument-dependent claim.

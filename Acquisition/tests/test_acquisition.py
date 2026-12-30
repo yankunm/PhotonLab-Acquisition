@@ -80,12 +80,15 @@ class AcquisitionTests(unittest.TestCase):
         self.assertEqual(json.loads((self.folder / '001_metadata.json').read_text())['status'], 'aborted')
         self.assertFalse(discover(self.folder, c.compatibility)[0])
 
-    def test_incomplete_trace_preserved_but_failed(self):
+    def test_incomplete_trace_preserved_with_separate_qc(self):
         self.devices['toptica'].incomplete = True
         c = self.coordinator()
         self.run_scan(c)
         self.assertTrue((self.folder / '001_TOPTICA_WideScan.csv').exists())
-        self.assertEqual(json.loads((self.folder / '001_metadata.json').read_text())['status'], 'failed')
+        record = json.loads((self.folder / '001_metadata.json').read_text())
+        self.assertEqual(record['status'], 'complete')
+        self.assertFalse(record['result']['analysis_eligible'])
+        self.assertFalse(record['result']['scientific_qc']['accepted'])
 
     def test_stale_recorder_rejected(self):
         self.devices['toptica'].scan_count = 1

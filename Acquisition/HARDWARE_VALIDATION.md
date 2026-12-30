@@ -20,3 +20,11 @@ All automated test results in this release are simulations or mocked DLL contrac
 Record computer, software commit/tag, firmware/driver versions, operator, date, test conditions and evidence in a private laboratory validation record. Do not place device serials, addresses or experimental data in public issue reports.
 
 - [ ] Verify pause/resume, live interval changes, optional scope/current readouts, optical overload interpretation, editable wavelength/range/averaging/scan values, and failed readback on the actual firmware. Never use software Abort as an interlock.
+
+## v0.5 supervised follow-up
+
+- [ ] Inspect the original failed December30 native CSV and metadata read-only after authorized synchronization. Record hashes before/after; quantify actual/set wavelength availability, duplicates, local reversals, drawdown and ordered return evidence. Identify exact unsupported fields from the original snapshot. Do not publish that file or fabricate a fluctuation bound.
+- [ ] Compare derived exact-duplicate means to the established scientific processing independently; keep the original raw file unchanged. If small reversals occur, qualify a wavelength uncertainty bound and independent command-order evidence before enabling any tolerance.
+- [ ] Confirm raw-capture success, QC rejection and convergence eligibility are clearly distinguished and a rejected trace prevents another automatic repetition.
+- [ ] Compare native scan duration,42-second comparable full-cycle reference and measured phase timings; verify local successful-cycle learning, configuration separation and overrun display.
+- [ ] Confirm Start remains solid during idle polling, fault/pending safety still blocks acquisition, and overlay Apply/Cancel/Refresh behavior matches the actual firmware.

@@ -199,7 +199,7 @@ class V3Features:
         self.series_bar.setValue(state['completed'])
         self.series_bar.setFormat(f"{state['completed']} / {state['requested']} finalized new measurements")
         self.timing.setText(f"Elapsed {hms(state['elapsed'])} | Remaining estimate {hms(state['remaining'])} | "
-                            f"Estimated total {hms(state['estimated_total'])}")
+                            f"Estimated total {hms(state['estimated_total'])} | {state['phase']}" + (' — estimate exceeded; still active' if state['overrun'] else ''))
         if self.mode.currentText() == 'Thorlabs only':
             elapsed_cycle = self.series_progress.clock() - self.series_progress.last
             self.progress.setValue(min(99, int(100 * elapsed_cycle / self.duration.value())))
@@ -257,11 +257,33 @@ class V3Features:
             self.exclusion_count = len(details['excluded'])
             self.excluded_details.setPlainText('\n'.join(f"{p['path']}: {p['reason']}" for p in details['excluded']))
             self.update_counts()
+        elif event == 'phase':
+            if self.series_progress:
+                self.series_progress.phase = details['name']
+                self.series_progress.device_remaining = None
+                self.update_timing()
+        elif event == 'scan_progress':
+            if self.series_progress:
+                value = details.get('remaining-time')
+                self.series_progress.device_remaining = float(value) if isinstance(value,(float,int)) and np.isfinite(value) and value >= 0 else None
+                self.series_progress.phase = 'Wavelength return' if 'return' in str(details.get('state-txt', '')).lower() else 'Native scan / controller cycle'
         elif event == 'sweep_finished':
-            self.progress.setFormat('Current measurement finalized: %p%')
+            self.progress.setFormat('Raw measurement finalized: %p%')
             self.progress.setValue(100 if details['status'] == 'complete' else 0)
             if self.series_progress:
+                cycle_seconds = self.series_progress.clock() - self.series_progress.last
                 self.series_progress.finalized(details['status'])
+                qc = details.get('result', {}).get('scientific_qc', {})
+                if qc.get('accepted') is False:
+                    self.series_progress.status = 'quality_rejected'
+                    warning = 'Raw acquisition saved; excluded from convergence: ' + qc.get('reason', 'QC did not pass')
+                    self.compatibility_warning = (getattr(self, 'compatibility_warning', '') + '\n' + warning).strip()
+                estimator = getattr(self, 'cycle_estimator', None)
+                if estimator and details['status'] == 'complete' and qc.get('accepted', True):
+                    try:
+                        estimator.observe(cycle_seconds)
+                    except (OSError, ValueError) as exc:
+                        self.message.setText('Acquisition saved; local timing history unavailable: ' + str(exc))
                 self.update_timing()
                 self.update_counts()
         elif event == 'monitor_sample':

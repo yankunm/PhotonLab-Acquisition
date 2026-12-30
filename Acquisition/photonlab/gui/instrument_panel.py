@@ -51,16 +51,18 @@ class InstrumentPanel(QtWidgets.QGroupBox):
 
         layout.addWidget(self.details_button)
 
-        self.table = QtWidgets.QTableWidget(0, 2)
+        self.table = QtWidgets.QTableWidget(0, 4)
 
         self.table.setHorizontalHeaderLabels(
-            ["Parameter", "Actual value"]
+            ["Parameter", "Actual value (read-only)", "Unit", "Group"]
         )
 
         self.table.horizontalHeader().setSectionResizeMode(
             QtWidgets.QHeaderView.Stretch
         )
 
+        for column in (2,3):
+            self.table.horizontalHeader().setSectionResizeMode(column, QtWidgets.QHeaderView.ResizeToContents)
         self.table.verticalHeader().setVisible(False)
 
         self.table.setEditTriggers(
@@ -71,7 +73,18 @@ class InstrumentPanel(QtWidgets.QGroupBox):
         self.table.setMinimumHeight(120)
         self.table.setMaximumHeight(220)
 
-        layout.addWidget(self.table)
+        self.settings_window = QtWidgets.QDialog(self)
+        self.settings_window.setWindowTitle(title + ' — actual instrument settings')
+        self.settings_window.resize(920, 650)
+        self.settings_window.setMinimumSize(560, 360)
+        self.settings_layout = QtWidgets.QVBoxLayout(self.settings_window)
+        info = QtWidgets.QLabel('Read-only actual snapshot. Refresh requests new readback; editing requires a separate deliberate Apply.')
+        info.setWordWrap(True)
+        self.settings_layout.addWidget(info)
+        self.settings_layout.addWidget(self.table, 1)
+        self.table.setMaximumHeight(16777215)
+        self.table.setWordWrap(True)
+        self.details_button.setCheckable(False)
 
         self.table.hide()
         self.edit_button = QtWidgets.QPushButton('Edit supported settings…')
@@ -79,29 +92,39 @@ class InstrumentPanel(QtWidgets.QGroupBox):
         self.edit_button.setToolTip('Read capabilities and actual settings first. No write occurs until Apply.')
         self.edit_button.clicked.connect(self.edit_requested.emit)
         self.edit_button.hide()
-        layout.addWidget(self.edit_button)
+        row = QtWidgets.QHBoxLayout()
+        self.inspection_refresh = QtWidgets.QPushButton('Refresh actual values')
+        style_button(self.inspection_refresh, 'neutral')
+        self.inspection_refresh.clicked.connect(self.refresh_button.click)
+        close = QtWidgets.QPushButton('Close')
+        style_button(close, 'neutral')
+        close.clicked.connect(self.settings_window.reject)
+        row.addWidget(self.inspection_refresh)
+        row.addWidget(self.edit_button)
+        row.addStretch()
+        row.addWidget(close)
+        self.settings_layout.addLayout(row)
 
-        self.details_button.toggled.connect(
+        self.details_button.clicked.connect(
             self.toggle_details
         )
 
         self.set_connected(False)
 
     def toggle_details(self, expanded):
-        self.table.setVisible(expanded)
-        self.edit_button.setVisible(expanded)
-
-        self.details_button.setArrowType(
-            QtCore.Qt.DownArrow if expanded
-            else QtCore.Qt.RightArrow
-        )
-
-        self.updateGeometry()
+        self.table.show()
+        self.edit_button.show()
+        screen = self.screen().availableGeometry()
+        self.settings_window.resize(min(960, screen.width()-40), min(700, screen.height()-60))
+        self.settings_window.show()
+        self.settings_window.raise_()
+        self.settings_window.activateWindow()
 
     def set_connected(self, connected):
         self.connect_button.setEnabled(not connected)
         self.disconnect_button.setEnabled(connected)
         self.refresh_button.setEnabled(connected)
+        self.inspection_refresh.setEnabled(connected)
         if hasattr(self, 'edit_button'):
             self.edit_button.setEnabled(connected)
 
@@ -121,7 +144,15 @@ class InstrumentPanel(QtWidgets.QGroupBox):
     def update_settings(self, settings):
         self.table.setRowCount(len(settings))
 
-        for row, (name, value) in enumerate(settings.items()):
+        for row, (name, value) in enumerate(sorted(settings.items(), key=lambda item: item[0].split(':')[0])):
+            unit = ('nm/s' if name.endswith(':speed') or ':speed-' in name else
+                    'nm' if 'wavelength' in name or 'scan-begin' in name or 'scan-end' in name or 'stepsize' in name or name.endswith('_nm') else
+                    's' if 'duration' in name or name.endswith('_s') else
+                    'A/W' if name.endswith('_A_W') else 'W' if name.endswith('_W') else 'A' if name.endswith('_A') else
+                    'native units' if name == 'scope:timescale' else '')
+            group = name.split(':')[0] if ':' in name else ('Identity' if 'identity' in name or name in ('firmware','controller') else 'Meter / diagnostics')
+            self.table.setItem(row, 2, QtWidgets.QTableWidgetItem(unit))
+            self.table.setItem(row, 3, QtWidgets.QTableWidgetItem(group))
 
             if isinstance(value, dict):
                 value = json.dumps(value)

@@ -39,7 +39,7 @@ def capture(destination):
         window = MainWindow()
         requested = os.environ.get('PHOTONLAB_SCREENSHOT_SIZE', '1500x1060').split('x')
         window.resize(int(requested[0]), int(requested[1]))
-        window.setWindowTitle('PhotonLab Acquisition v0.4-dev — SIMULATION / SYNTHETIC DATA — hardware validation required')
+        window.setWindowTitle('PhotonLab Acquisition v0.5-dev — SIMULATION / SYNTHETIC DATA — hardware validation required')
         window.data_root = Path('D:/PhotonLab-Demo')
         window.experiment.setText('Synthetic demonstration')
         window.subcategory.setText('Explicit X classification')
@@ -131,8 +131,23 @@ def capture(destination):
         editor.reject()
         import json
         (destination / 'layout-metrics.json').write_text(json.dumps(dict(requested_size=requested, actual_size=[window.width(), window.height()], device_pixel_ratio=window.devicePixelRatioF(), top_scroll_height=window.top_scroll.height()), indent=2))
+        window.mode.setCurrentText('Combined Wide Scan')
+        # Emulate the chosen available desktop geometry in this offscreen renderer.
+        class PreviewScreen:
+            def availableGeometry(self): return QtCore.QRect(0, 0, int(requested[0]), int(requested[1]))
+        window.advanced_dialog.screen = lambda: PreviewScreen()
+        window.advanced_dialog.open_review()
+        QTest.qWait(100)
+        window.advanced_dialog.grab().save(str(destination / 'advanced-settings-overlay-simulated.png'))
+        window.advanced_dialog.reject()
+        for name, panel in window.panels.items():
+            panel.screen = lambda: PreviewScreen()
+            panel.toggle_details(True)
+            QTest.qWait(100)
+            panel.settings_window.grab().save(str(destination / (name + '-actual-settings-overlay-simulated.png')))
+            panel.settings_window.reject()
         window.close()
-        print('Saved six simulated GUI screenshots')
+        print('Saved simulated GUI views and three floating settings overlays')
 
 
 if __name__ == '__main__':

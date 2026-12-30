@@ -1,4 +1,4 @@
-# Instrument API capability matrix — v0.4-dev
+# Instrument API capability matrix — v0.5-dev
 
 Evidence levels: **documented** means the installed manufacturer's generated SDK definition or header declares the operation; **software-tested** means mocks/simulations exercise validation and command/readback behavior; **physical pending** applies to every real-device read/write in this development effort. A readable value or exported DLL symbol alone is not claimed to establish successful physical writes.
 

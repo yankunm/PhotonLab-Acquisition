@@ -15,6 +15,7 @@ from photonlab.analysis.convergence import SpectralConvergence
 from photonlab.storage.history import compatibility, discover, spectrum, stable_settings, file_hash, confirmation_settings
 from photonlab.acquisition.monitor import monitor
 from photonlab.acquisition.progress import SeriesProgress
+from photonlab.acquisition.timing import CycleEstimator, timing_signature
 from datetime import date
 import json
 
@@ -31,6 +32,7 @@ class ApplicationController(QtCore.QObject):
         self.workers = {}
         self.connected = set()
         self.pending = set()
+        self.polling = set()
         self.confirming = False
         self.editing = False
         self.history_key = None
@@ -127,17 +129,22 @@ class ApplicationController(QtCore.QObject):
             lambda: self.workers[name].call("disconnect")
         )
 
-    def refresh_device(self, name):
+    def refresh_device(self, name, polling=False):
         if self.shutting_down or self.running or self.confirming or self.editing or name in self.pending:
             return
 
         if name not in self.connected:
             return
 
-        self.pending.add(name)
-        self.update_ready()
+        if name in self.polling:
+            return
+        if polling:
+            self.polling.add(name)
+        if not polling:
+            self.pending.add(name)
+            self.update_ready()
         self.background(
-            "refresh", name,
+            "poll" if polling else "refresh", name,
             lambda: self.workers[name].call("read_settings")
         )
 
@@ -145,7 +152,7 @@ class ApplicationController(QtCore.QObject):
         if self.confirming or self.editing:
             return
         for name in list(self.connected):
-            self.refresh_device(name)
+            self.refresh_device(name, polling=True)
 
     def selected_devices(self):
         mode = self.window.mode.currentText()
@@ -173,7 +180,8 @@ class ApplicationController(QtCore.QObject):
             and (self.window.mode.currentText() == 'Monitor Only' or bool(self.window.folder.text()))
         )
 
-        self.window.start_button.setEnabled(ready)
+        if self.window.start_button.isEnabled() != ready:
+            self.window.start_button.setEnabled(ready)
         self.window.connection_summary.setText(' | '.join(
             f"{name.upper()}: {'Connected' if name in self.connected else 'Disconnected'}"
             for name in ('toptica', 'thorlabs')))
@@ -261,7 +269,7 @@ class ApplicationController(QtCore.QObject):
                 try:
                     expected = compatibility(snapshot, classification)
                 except ValueError as exc:
-                    warning = 'Historical integration disabled: ' + str(exc)
+                    warning = ('Historical integration disabled: ' + str(exc)) if any(Path(folder).glob('*metadata.json')) else ''
             accepted, excluded = discover(folder, expected) if wide else ([], [])
             analysis, usable = SpectralConvergence(**options), []
             for item in accepted:
@@ -281,7 +289,11 @@ class ApplicationController(QtCore.QObject):
 
     def handle_completed(self, action, name, result):
 
-        self.pending.discard(name)
+        if action.startswith('poll'):
+            self.polling.discard(name)
+            action = action.replace('poll', 'refresh', 1)
+        else:
+            self.pending.discard(name)
         if action in ('edit', 'apply', 'edit_error', 'apply_error'):
             panel = self.window.panels[name]
             if action.endswith('_error'):
@@ -311,10 +323,15 @@ class ApplicationController(QtCore.QObject):
                 from .settings_dialog import SettingsDialog
                 self.window.actual_settings[name] = result['actual']
                 panel.update_settings(result['actual'])
-                dialog = SettingsDialog(result, self.window)
+                dialog = SettingsDialog(result, panel.settings_window if panel.settings_window.isVisible() else self.window)
                 accepted = dialog.exec_() == dialog.Accepted
                 proposed = dialog.proposed() if accepted else {}
+                refresh = dialog.refresh_requested
                 dialog.deleteLater()
+                if refresh:
+                    self.pending.add(name)
+                    self.background('edit', name, lambda: self.workers[name].call('settings_capabilities'))
+                    return
                 if proposed:
                     self.pending.add(name)
                     def apply():
@@ -425,6 +442,7 @@ class ApplicationController(QtCore.QObject):
         stats = self.window.last_statistics[0] if self.window.last_statistics else {}
         coverage = stats.get('coverage')
         status = ('failed' if failed or progress.status == 'failed' else
+                  'quality stopped — raw acquisition saved, analysis excluded' if progress.status == 'quality_rejected' else
                   'aborted' if self.abort_event.is_set() or progress.status == 'aborted' else
                   'gracefully stopped' if state['completed'] < state['requested'] and self.stop_event.is_set() else
                   'failed' if state['completed'] < state['requested'] else
@@ -515,7 +533,8 @@ class ApplicationController(QtCore.QObject):
         classification = self.window.classification()
         confirmed_date = self.window.confirmation_date
         initial = confirmed.get('toptica', {}).get('wide-scan:duration') if 'Wide Scan' in settings['mode'] else settings['duration']
-        initial = initial + settings['settling_seconds'] if isinstance(initial, (int, float)) else None
+        self.window.cycle_estimator = CycleEstimator(timing_signature(confirmed, settings['mode'], settings['settling_seconds'], settings['interval']))
+        initial, self.window.estimate_source = self.window.cycle_estimator.estimate(initial)
         self.window.series_progress = SeriesProgress(settings['repetitions'], initial)
         self.window.completed_new = 0
 
@@ -541,7 +560,9 @@ class ApplicationController(QtCore.QObject):
                 try:
                     expected = compatibility(actual, classification)
                 except ValueError as exc:
-                    self.window.bridge.error('Historical integration disabled: ' + str(exc))
+                    
+                    if any(folder.glob('*metadata.json')):
+                        self.window.bridge.error('Historical integration disabled: ' + str(exc))
             analysis = SpectralConvergence(**options)
             if expected and options['roi'] is not None:
                 low, high = sorted((actual['toptica']['wide-scan:scan-begin'], actual['toptica']['wide-scan:scan-end']))

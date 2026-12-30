@@ -1,4 +1,4 @@
-# PhotonLab Acquisition v0.4-dev
+# PhotonLab Acquisition v0.5-dev
 
 Development preview. Automated tests use simulated instruments only. Physical laboratory validation is required before experimental use. No instrument connects or scans automatically at startup.
 
@@ -30,7 +30,7 @@ Connect either instrument or both and choose Monitor Only. Destination fields ar
 
 The Convergence tab adds sweep overlays, mean, optional sample SD and pointwise Student-t 95% confidence intervals. Default convergence requires at least five compatible sweeps and 95% of evaluated wavelengths with CI half-width no greater than the larger of 0.5% of absolute mean and the configured absolute voltage tolerance. Configure an ROI within the common measured range if desired. Relative CI is undefined at exactly zero mean; use absolute tolerance there. Coverage may decrease.
 
-The common grid retains actual wavelength points from the trace with the coarsest median spacing, within the common measured range and optional ROI. Equal grids remain unchanged; interpolation does not smooth raw data. Large gaps exceeding four median native steps are rejected. Strictly monotonic descending traces are reversed; mixed-direction, repeated, nonfinite or incomplete native wavelengths are rejected. Interpolation never extrapolates. Grid samples are wavelength evaluation points, not additional independent observations. Sample SD uses Nâˆ’1; SEM is SD/âˆšN; intervals use Student-t with Nâˆ’1 degrees of freedom.
+The common grid retains actual wavelength points from the trace with the coarsest median spacing, within the common measured range and optional ROI. Equal grids remain unchanged; interpolation does not smooth raw data. Large gaps exceeding four median native steps are rejected. Descending traces are normalized only after ordered QC. Exact duplicate wavelengths are averaged per wavelength; unqualified reversals, nonfinite or incomplete native traces are excluded. Raw samples remain unchanged. Interpolation never extrapolates. Grid samples are wavelength evaluation points, not additional independent observations. Sample SD uses Nâˆ’1; SEM is SD/âˆšN; intervals use Student-t with Nâˆ’1 degrees of freedom.
 
 Historical discovery reads only the selected measurement folder. It requires finalized supported-schema metadata, explicit operator-confirmed classification, matching acquisition/channel settings, available meter/sensor identity for combined acquisition, native completeness evidence, and matching SHA-256 hashes for every manifested CSV. Duplicate native content is excluded. Legacy v0.1/v0.2 files, ambiguous classifications, missing metadata, failed/aborted/incomplete runs and incompatible settings are excluded with reasons. There is no automatic migration or classification correction. Misfiled polarization data must be reviewed scientifically outside this automatic importer; copying or renaming a folder does not establish provenance. Raw files are never renamed, edited or deleted by discovery.
 
@@ -38,7 +38,7 @@ Changing detector configuration, optics, polarization, calibration or sample can
 
 ## Updates and rollback
 
-Run `update.bat` to download the most recently published release (including previews), or `update.bat -Version v0.4-dev` for a named version. Downloads go to `Documents\PhotonLab-Releases\<version>` without replacing an existing version. The updater does not launch instruments or overwrite machine configuration. Close the current app before switching versions. Roll back by launching your retained previous release. New complete v0.4 measurements remain CSV/JSON; older applications need not understand the new metadata.
+Run `update.bat` to download the most recently published release (including previews), or `update.bat -Version v0.5-dev` for a named version. Downloads go to `Documents\PhotonLab-Releases\<version>` without replacing an existing version. The updater does not launch instruments or overwrite machine configuration. Close the current app before switching versions. Roll back by launching your retained previous release. New complete v0.4 measurements remain CSV/JSON; older applications need not understand the new metadata.
 
 ## Troubleshooting
 
@@ -60,3 +60,7 @@ Run automated tests from `Acquisition`: `python -m unittest discover -s tests -v
 The instrument settings dialog separates actual values from selected proposed changes. Cancel is default. Deliberate Apply validates first, writes supported selected fields, and verifies readback; a partial failure is reported without automatic rollback. A communication timeout quarantines the connection until it has closed. Read-only monitoring never invokes this editor automatically. See INSTRUMENT_API_MATRIX.md for exact writable fields and unsupported channel choices.
 
 See DEVELOPMENT_REPORT.md, REVIEW.md, SCIENTIFIC_VALIDATION.md, PERFORMANCE.md, SOAK.md, PACKAGING.md and KNOWN_LIMITATIONS.md for measured evidence and its limits. The public package is source plus reproducible build instructions; a locally tested standalone startup is not a redistributable binary certification.
+
+## v0.5 real-hardware feedback revision
+
+See V05_SCIENTIFIC_REVIEW.md, V05_TIMING.md and REQUIREMENTS_V05.md. Advanced controls and actual instrument settings open as floating windows, preserving graph sizes. Advanced Cancel restores original values; no setting is written merely by opening an instrument window. Raw capture completion and scientific eligibility are separate; a QC rejection stops the series and is explained in completion. The saved failed run was inspected read-only after synchronization. Private results remain in Research Workspace; distributed fixtures are synthetic.

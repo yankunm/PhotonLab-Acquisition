@@ -46,7 +46,7 @@ class MainWindow(V4Features, V3Features, QtWidgets.QMainWindow):
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle("PhotonLab Acquisition v0.4-dev — laboratory validation required")
+        self.setWindowTitle("PhotonLab Acquisition v0.5-dev — laboratory validation required")
         self.resize(1450, 900)
 
         self.bridge = EventBridge()
@@ -222,9 +222,13 @@ class MainWindow(V4Features, V3Features, QtWidgets.QMainWindow):
         form.addRow(self.advanced_body)
         self.advanced_body.hide()
 
-        self.advanced.toggled.connect(
-            self.advanced_body.setVisible
-        )
+        # Keep the original fields and form for mode visibility/validation, but move them out of the graph layout.
+        form.removeWidget(self.advanced_body)
+        self.advanced_body.setParent(None)
+        self.advanced.setCheckable(False)
+        from .overlays import AdvancedSettingsDialog
+        self.advanced_dialog = AdvancedSettingsDialog(self, self.advanced_body)
+        self.advanced.clicked.connect(self.advanced_dialog.open_review)
 
         self.advanced.toggled.connect(
             lambda expanded: self.advanced.setArrowType(
@@ -577,9 +581,13 @@ class MainWindow(V4Features, V3Features, QtWidgets.QMainWindow):
                 f"{laser.get('wide-scan:scan-end', '?')} nm | "
                 f"{laser.get('wide-scan:speed', '?')} nm/s"))
         duration = laser.get('wide-scan:duration') if wide else self.duration.value()
-        estimate = 'unknown' if not isinstance(duration, (int, float)) else (
-            f'{self.repetitions.value() * (duration + (self.settle.value() if wide else 0)):.0f} s + retrieval/saving overhead')
-        layout.addWidget(QtWidgets.QLabel('Estimated duration: ' + estimate))
+        from photonlab.acquisition.timing import CycleEstimator, timing_signature
+        estimator = CycleEstimator(timing_signature(self.confirmation_snapshot or {}, self.mode.currentText(), self.settle.value(), self.interval.value()))
+        total, source = estimator.estimate(duration)
+        estimate = 'unknown' if total is None else f'{self.repetitions.value()*total:.0f} s total ({total:.1f} s per full cycle)'
+        label = QtWidgets.QLabel(f'Native scan / recording duration: {duration} s | Estimated full acquisition: {estimate}\nBasis: {source}')
+        label.setWordWrap(True)
+        layout.addWidget(label)
 
         layout.addWidget(separator())
 
@@ -673,6 +681,9 @@ class MainWindow(V4Features, V3Features, QtWidgets.QMainWindow):
                 self.supervised.setChecked(False)
 
     def set_running(self, running):
+        self.advanced.setEnabled(not running)
+        for panel in self.panels.values():
+            panel.inspection_refresh.setEnabled(not running and panel.refresh_button.isEnabled())
         self.start_button.setEnabled(not running)
         self.stop_button.setEnabled(running)
         self.abort_button.setEnabled(running)

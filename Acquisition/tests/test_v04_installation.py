@@ -28,9 +28,9 @@ class InstallationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             archive = root / 'fixture.zip'
-            name = 'PhotonLab-Acquisition-v0.4-dev.zip'
+            name = 'PhotonLab-Acquisition-v0.5-dev.zip'
             with zipfile.ZipFile(archive, 'w') as bundle:
-                bundle.writestr('PhotonLab-Acquisition-v0.4-dev/Acquisition/main.py', '# Synthetic installer fixture only\n')
+                bundle.writestr('PhotonLab-Acquisition-v0.5-dev/Acquisition/main.py', '# Synthetic installer fixture only\n')
                 if traversal:
                     bundle.writestr('../outside.txt', 'must never extract')
             checksum = root / 'fixture-checksum.txt'
@@ -47,22 +47,22 @@ class InstallationTests(unittest.TestCase):
             script.write_text(f"""$ErrorActionPreference = 'Stop'
 function Invoke-RestMethod {{
     param($Uri)
-    return [pscustomobject]@{{tag_name='v0.4-dev';draft=$false;assets=@(
-        [pscustomobject]@{{name='{name}';browser_download_url='https://github.com/yankunm/PhotonLab-Acquisition/releases/download/v0.4-dev/{name}'}},
-        [pscustomobject]@{{name='SHA256SUMS.txt';browser_download_url='https://github.com/yankunm/PhotonLab-Acquisition/releases/download/v0.4-dev/SHA256SUMS.txt'}})}}
+    return [pscustomobject]@{{tag_name='v0.5-dev';draft=$false;assets=@(
+        [pscustomobject]@{{name='{name}';browser_download_url='https://github.com/yankunm/PhotonLab-Acquisition/releases/download/v0.5-dev/{name}'}},
+        [pscustomobject]@{{name='SHA256SUMS.txt';browser_download_url='https://github.com/yankunm/PhotonLab-Acquisition/releases/download/v0.5-dev/SHA256SUMS.txt'}})}}
 }}
 function Invoke-WebRequest {{
     param([switch]$UseBasicParsing,$Uri,$OutFile)
     if ($Uri.EndsWith('SHA256SUMS.txt')) {{ Copy-Item -LiteralPath '{quote(checksum)}' -Destination $OutFile }}
     else {{ Copy-Item -LiteralPath '{quote(archive)}' -Destination $OutFile }}
 }}
-& '{quote(installer)}' -Version v0.4-dev -ReleaseRoot '{quote(target)}'
-""" + (f"& '{quote(installer)}' -Version v0.4-dev -ReleaseRoot '{quote(target)}'\n" if twice else ''), encoding='utf-8-sig')
+& '{quote(installer)}' -Version v0.5-dev -ReleaseRoot '{quote(target)}'
+""" + (f"& '{quote(installer)}' -Version v0.5-dev -ReleaseRoot '{quote(target)}'\n" if twice else ''), encoding='utf-8-sig')
             result = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', str(script)],
                                     capture_output=True, text=True, timeout=30)
             self.assertEqual((old / 'preserve.txt').read_text(), 'old version')
             self.assertFalse((root / 'outside.txt').exists())
-            return result, (target / 'v0.4-dev/Acquisition/main.py').exists()
+            return result, (target / 'v0.5-dev/Acquisition/main.py').exists()
 
     def test_offline_updater_installs_alongside_and_rejects_overwrite(self):
         result, installed = self.updater()
@@ -90,7 +90,7 @@ function Invoke-WebRequest {{
             command = ['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', str(script), '-DesktopPath', temporary]
             result = subprocess.run(command, capture_output=True, text=True, timeout=20)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            shortcut = Path(temporary) / 'PhotonLab Acquisition v0.4-dev.lnk'
+            shortcut = Path(temporary) / 'PhotonLab Acquisition v0.5-dev.lnk'
             self.assertTrue(shortcut.is_file())
             before = shortcut.read_bytes()
             result = subprocess.run(command, capture_output=True, text=True, timeout=20)

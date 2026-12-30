@@ -1,4 +1,4 @@
-# Scientific software validation — v0.4-dev
+# Scientific software validation — v0.5-dev
 
 This report validates software calculations on synthetic input. It does not validate optical accuracy, physical synchronization, detector calibration, laser operation or hardware behavior.
 
@@ -22,7 +22,7 @@ The software agrees within the test's numerical tolerances (CI/quantile to nine 
 
 - Actual measured wavelength points form the analysis grid: choose the coarsest median-spacing native sweep and restrict its points to the common measured range and optional ROI. Identical native grids stay unchanged, including endpoints and narrow single-sample features.
 - Interpolate linearly only inside each measured range; never extrapolate. Do not interpret interpolation samples as additional independent observations.
-- Strictly descending sweeps are reversed. Duplicate/nonmonotonic wavelengths and nonfinite values reject the entire sweep, with an explanation; duplicates are not silently averaged. A large native gap exceeding four median intervals is rejected by the analysis API. The acquisition validator checks a maximum gap of four configured recorder steps and endpoint agreement within two steps, with a floating-point floor. These conservative thresholds require physical firmware-specific validation.
+- Strictly descending sweeps are reversed. Exact duplicates are reduced to signal means only after ordered forward QC; nonfinite data and unqualified reversals remain excluded. See V05_SCIENTIFIC_REVIEW.md for the v0.5 correction and evidence boundary. A large native gap exceeding four median intervals is rejected by the analysis API. The acquisition validator checks a maximum gap of four configured recorder steps. With an independently recorded ordered set-wavelength channel, coverage requires >=99.99% of commanded span and endpoint agreement within five steps; actual-only legacy traces retain two-step endpoint agreement. See the v0.5 scientific review. These conservative thresholds require physical firmware-specific validation.
 - Because invalid sweeps are excluded as a whole, `valid_count` is explicitly N at every evaluated wavelength. No pairwise deletion, hidden imputation, extrapolation or smoothing is performed. The coarsest measured grid limits resolvable statistical detail; missing physical resolution cannot be reconstructed.
 - Running normalized Welford statistics avoid squaring unscaled extreme values. Sample variance uses N−1, SEM uses √N, and CI uses pointwise Student-t with N−1 degrees of freedom. Cached alignment/running moments are rebuilt when the common grid changes. Prefix coverage is recomputed on the current common grid.
 

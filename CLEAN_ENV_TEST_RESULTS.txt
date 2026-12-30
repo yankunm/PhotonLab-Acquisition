@@ -4,7 +4,7 @@ test_changed_settings_failed (test_acquisition.AcquisitionTests) ... ok
 test_combined_scan (test_acquisition.AcquisitionTests) ... ok
 test_finalization_precedes_analysis (test_acquisition.AcquisitionTests) ... ok
 test_graceful_stop_finishes_one (test_acquisition.AcquisitionTests) ... ok
-test_incomplete_trace_preserved_but_failed (test_acquisition.AcquisitionTests) ... ok
+test_incomplete_trace_preserved_with_separate_qc (test_acquisition.AcquisitionTests) ... ok
 test_monitor_connection_failure (test_acquisition.AcquisitionTests) ... ok
 test_monitor_readonly_each_instrument_and_both (test_acquisition.AcquisitionTests) ... ok
 test_no_supervision_no_scan (test_acquisition.AcquisitionTests) ... ok
@@ -144,9 +144,47 @@ test_no_extrapolation_sparse_or_disjoint (test_v04_science.IndependentScienceTes
 test_outlier_reduces_coverage (test_v04_science.IndependentScienceTests) ... ok
 test_peak_envelope_retains_extrema_wavelengths_and_last_partial_bin (test_v04_science.IndependentScienceTests) ... ok
 test_student_interval_independent_integration_and_statistics (test_v04_science.IndependentScienceTests) ... ok
+test_advanced_apply_keeps_values (test_v05_gui.OverlayPollingTests) ... ok
+test_advanced_cancel_restores_every_field (test_v05_gui.OverlayPollingTests) ... ok
+test_advanced_cannot_open_during_acquisition (test_v05_gui.OverlayPollingTests) ... ok
+test_instrument_overview_singleton_no_writes (test_v05_gui.OverlayPollingTests) ... ok
+test_no_history_has_no_optional_warning (test_v05_gui.OverlayPollingTests) ... ok
+test_overlay_does_not_resize_main_graphs (test_v05_gui.OverlayPollingTests) ... ok
+test_pending_explicit_operation_still_blocks_start (test_v05_gui.OverlayPollingTests) ... ok
+test_repeated_idle_polling_never_disables_ready_start (test_v05_gui.OverlayPollingTests) ... ok
+test_command_return_rejected_even_with_monotonic_actual (test_v05_science_timing.CommandAxisCoverageTests) ... ok
+test_set_axis_proves_forward_despite_actual_tracking_offset (test_v05_science_timing.CommandAxisCoverageTests) ... ok
+test_truncation_not_hidden_by_measured_offset (test_v05_science_timing.CommandAxisCoverageTests) ... ok
+test_different_essential_setting_never_matches (test_v05_science_timing.CompatibilityTests) ... ok
+test_identity_unknown_still_rejected (test_v05_science_timing.CompatibilityTests) ... ok
+test_nonfinite_or_text_essential_rejected (test_v05_science_timing.CompatibilityTests) ... ok
+test_optional_diagnostic_known_vs_unsupported_matches (test_v05_science_timing.CompatibilityTests) ... ok
+test_unknown_channel_value_rejected (test_v05_science_timing.CompatibilityTests) ... ok
+test_unknown_essential_names_exact_field (test_v05_science_timing.CompatibilityTests) ... ok
+test_unsupported_optional_diagnostic_not_essential (test_v05_science_timing.CompatibilityTests) ... ok
+test_duplicate_capture_complete_and_history_eligible (test_v05_science_timing.DuplicateAcquisitionTests) ... ok
+test_return_capture_saved_but_convergence_excluded (test_v05_science_timing.DuplicateAcquisitionTests) ... ok
+test_comparable_full_cycle_reference (test_v05_science_timing.TimingTests) ... ok
+test_device_phase_remaining_is_lower_bound_with_finalization (test_v05_science_timing.TimingTests) ... ok
+test_failed_cycle_excluded_from_series_average (test_v05_science_timing.TimingTests) ... ok
+test_other_configuration_not_hardcoded (test_v05_science_timing.TimingTests) ... ok
+test_overrun_is_explicit_not_zero_countdown (test_v05_science_timing.TimingTests) ... ok
+test_success_only_persistent_history (test_v05_science_timing.TimingTests) ... ok
+test_bounded_fluctuation_requires_independent_evidence (test_v05_science_timing.WavelengthTests) ... ok
+test_cumulative_drawdown_rejects_small_step_return (test_v05_science_timing.WavelengthTests) ... ok
+test_descending_duplicates (test_v05_science_timing.WavelengthTests) ... ok
+test_exact_duplicates_mean_signals (test_v05_science_timing.WavelengthTests) ... ok
+test_extreme_finite_duplicate_means (test_v05_science_timing.WavelengthTests) ... ok
+test_false_command_order_rejected (test_v05_science_timing.WavelengthTests) ... ok
+test_nonfinite_and_insufficient_unique_rejected (test_v05_science_timing.WavelengthTests) ... ok
+test_qualified_small_fluctuation (test_v05_science_timing.WavelengthTests) ... ok
+test_raw_arrays_unchanged (test_v05_science_timing.WavelengthTests) ... ok
+test_return_to_start_rejected (test_v05_science_timing.WavelengthTests) ... ok
+test_small_fluctuation_default_is_not_guessed (test_v05_science_timing.WavelengthTests) ... ok
+test_true_return_rejected_before_sort (test_v05_science_timing.WavelengthTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 144 tests in 54.918s
+Ran 182 tests in 95.361s
 
 OK
 
