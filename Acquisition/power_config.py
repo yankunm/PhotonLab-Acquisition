@@ -13,7 +13,7 @@ def apply_power_settings(meter, config):
     if mode not in ("auto", "manual"):
         raise ValueError("Invalid range mode")
 
-    if not isinstance(averaging, int) or not 1 <= averaging <= 32767:
+    if type(averaging) is not int or not 1 <= averaging <= 32767:
         raise ValueError("Invalid averaging count")
 
     def limits(function):
@@ -27,6 +27,13 @@ def apply_power_settings(meter, config):
     if not minimum <= wavelength <= maximum:
         raise ValueError("Wavelength outside sensor limits")
 
+    target = None
+    if mode == 'manual':
+        target = float(config['range_W'])
+        minimum, maximum = limits('TLPM_getPowerRange')
+        if not math.isfinite(target) or not minimum <= target <= maximum:
+            raise ValueError('Power range outside supported limits')
+
     before = meter.configuration()
 
     if wavelength != before["wavelength_nm"]:
@@ -38,12 +45,6 @@ def apply_power_settings(meter, config):
         )
 
     if mode == "manual":
-        target = float(config["range_W"])
-        minimum, maximum = limits("TLPM_getPowerRange")
-
-        if not math.isfinite(target) or not minimum <= target <= maximum:
-            raise ValueError("Power range outside supported limits")
-
         meter.set_manual_range(target)
     else:
         meter.set_autorange(True)
@@ -60,20 +61,22 @@ def apply_power_settings(meter, config):
 
     expected_auto = int(mode == "auto")
 
-    assert actual["autorange"] == expected_auto
-    assert actual["averaging_count"] == averaging
-    assert math.isclose(actual["wavelength_nm"], wavelength,
-                        abs_tol=0.01)
+    if actual['autorange'] != expected_auto or actual['averaging_count'] != averaging:
+        raise RuntimeError('Requested meter settings did not read back correctly')
+    if not math.isclose(actual['wavelength_nm'], wavelength, abs_tol=.01):
+        raise RuntimeError('Wavelength correction did not read back correctly')
 
     if mode == "manual":
-        assert math.isclose(actual["range_W"], target, rel_tol=1e-5), \
-            "Requested and actual ranges differ"
+        if not math.isclose(actual['range_W'], target, rel_tol=1e-5):
+            raise RuntimeError('Requested and actual ranges differ')
 
     return actual
 
 
 if __name__ == "__main__":
     path = Path(__file__).parent / "config.json"
+    if not path.exists():
+        path = path.with_name('config.example.json')
     config = json.loads(path.read_text(encoding="utf-8-sig"))
 
     print("Configuration loaded successfully.")

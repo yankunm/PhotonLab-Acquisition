@@ -1,5 +1,8 @@
 ﻿import time
 from threading import Event
+import hashlib
+import json
+from photonlab.storage.history import validate_trace, stable_settings
 
 from .recorder import ContinuousRecorder
 from .settling import wait_until_stable
@@ -7,10 +10,11 @@ from .settling import wait_until_stable
 
 class AcquisitionCoordinator:
 
-    def __init__(self, workers, store, on_event=None):
+    def __init__(self, workers, store, on_event=None, compatibility=None):
         self.workers = workers
         self.store = store
         self.on_event = on_event
+        self.compatibility = compatibility
 
         self.stop_requested = Event()
         self.abort_requested = Event()
@@ -93,12 +97,19 @@ class AcquisitionCoordinator:
                 break
 
             before = self.snapshot()
+            if self.compatibility and stable_settings(before) != self.compatibility['settings']:
+                raise RuntimeError('Instrument settings changed after confirmation')
+            old_digest = None
+            if initial.get('recorded_samples', 0) > 0:
+                old_trace = laser.call('read_wide_scan', timeout=60)
+                old_digest = hashlib.sha256(json.dumps(old_trace, sort_keys=True).encode()).hexdigest()
 
             number = self.store.reserve({
                 "mode": "wide_scan",
                 "repetition": index + 1,
                 "requested_repetitions": repetitions,
-                "settings_before": before
+                "settings_before": before,
+                "compatibility": self.compatibility
             })
 
             recorders = {}
@@ -200,6 +211,7 @@ class AcquisitionCoordinator:
 
                     time.sleep(0.2)
 
+                self.emit('processing', message='Return complete — retrieving, validating and saving native data')
                 for name, recorder in recorders.items():
                     result[name] = recorder.stop()
 
@@ -222,8 +234,25 @@ class AcquisitionCoordinator:
                 result["native_samples"] = len(
                     trace["data"]["x"]
                 )
+                result['native_channels'] = trace['channels']
+                result['native_keys'] = list(trace['data'])
+                validate_trace(trace, before['toptica'])
+                new_digest = hashlib.sha256(json.dumps(trace, sort_keys=True).encode()).hexdigest()
+                if old_digest is not None and new_digest == old_digest:
+                    raise RuntimeError('Recorder content unchanged; freshness not established')
 
                 result["settings_after"] = self.snapshot()
+                if stable_settings(result['settings_after']) != stable_settings(before):
+                    raise RuntimeError('Instrument settings changed during acquisition')
+                result['validation'] = {
+                    'accepted': True, 'scan_activation_observed': seen_active,
+                    'recorder_content_changed': old_digest is None or new_digest != old_digest,
+                    'native_coverage_checked': True,
+                    'freshness_evidence': 'scan activation and changed/previously empty recorder; hardware validation pending',
+                    'digital_window': 'includes return; not wavelength-aligned',
+                    'calibration': 'raw voltage; no voltage-to-power conversion applied',
+                    'synchronization': 'host timestamps; no hardware synchronization',
+                }
 
                 status = (
                     "aborted"
@@ -231,11 +260,6 @@ class AcquisitionCoordinator:
                     else "complete"
                 )
 
-                self.emit(
-                    "sweep_saved",
-                    acquisition_id=number,
-                    trace=trace
-                )
 
             except InterruptedError as exc:
                 status = "aborted"
@@ -269,6 +293,8 @@ class AcquisitionCoordinator:
                     status,
                     result
                 )
+                if status == 'complete':
+                    self.emit('sweep_saved', acquisition_id=number, trace=trace)
 
                 self.emit(
                     "sweep_finished",

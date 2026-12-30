@@ -1,0 +1,357 @@
+{
+  "release": "v0.3-dev",
+  "review": "passed",
+  "tests": "79 passed; simulation/mocks only",
+  "excluded": "private history, lab config, raw data, legacy acquire utility, vendor binaries, caches and environments",
+  "note": "Manifest covers every other distributed file. Archive SHA-256 covers this manifest too.",
+  "files": [
+    {
+      "path": ".gitignore",
+      "size": 86,
+      "sha256": "5b02719731713ad9ce7a94bfec51e2feb588fba690d47bb9e410b065193728da",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/CHANGELOG.md",
+      "size": 1949,
+      "sha256": "7dc8618ad89fd2a0366ba4b5a49149868e96760e64de3a824ca7508126cded80",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/config.example.json",
+      "size": 192,
+      "sha256": "c5bae00e9a363383321f5b279ad15d01814fc89172f6ae8f8f7d38b142733155",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/create-shortcut.ps1",
+      "size": 594,
+      "sha256": "337f4af69c25ef94c1e7652978860adfbfc8fbfb1016bcd4662cace332e637a8",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/HARDWARE_VALIDATION.md",
+      "size": 4224,
+      "sha256": "9c50904400e84288de9f13863220d3dd5fee7337cf91e64f2590aa60f456db5f",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/laser_controller.py",
+      "size": 4944,
+      "sha256": "062bae689a1dcaf53d5f6263432a8e82804f1e933bd63f9dc95f935f79ac2ebc",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/launch.bat",
+      "size": 562,
+      "sha256": "252894a7d07f1e9aefe0d05d45ba626c7d7f6030bba014372d05f8344b357ab0",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/main.py",
+      "size": 6345,
+      "sha256": "9ec3f08b601767af7816fa0125ded4c2887ed6ba540eb55cb3f0d012d79a18a1",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/__init__.py",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/acquisition/__init__.py",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/acquisition/coordinator.py",
+      "size": 10477,
+      "sha256": "5888fa2dc03ea99a0e6dc689e45e123455f1e88f713a6817cf05e38c4e4239a2",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/acquisition/monitor.py",
+      "size": 660,
+      "sha256": "ac6607f1dba5814938d64cc22f6118971a64c813cb87b914185853c43155c311",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/acquisition/progress.py",
+      "size": 1323,
+      "sha256": "e558e37ec34a3d58488077d5e0f518df1491008cd7ca12e841cbf5ac7918741e",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/acquisition/recorder.py",
+      "size": 3710,
+      "sha256": "bf569c0cb6b6978e899d872cf883f4bfb627ac6dfdeaaf8ed92d7e671ca8f9c2",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/acquisition/settling.py",
+      "size": 1588,
+      "sha256": "f2d74baa94bee836fa779af99b8920d46da8c73cea845546b14e42fcfe5dce66",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/acquisition/signal_display.py",
+      "size": 2518,
+      "sha256": "2aed3abd35c873570e653fab18617f98281a7cb4fc0b29d34816c3e9c4781d6f",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/acquisition/worker.py",
+      "size": 2250,
+      "sha256": "0d624e2a4f641a0c19b4deee51fcaf87b77296a5a35752bd1b99e191ad46fff4",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/analysis/__init__.py",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/analysis/convergence.py",
+      "size": 5202,
+      "sha256": "f983b05eeb68560b50be70f1807f57fa3fc0c09672d7648afbc53f830f03d082",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/gui/__init__.py",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/gui/bridge.py",
+      "size": 437,
+      "sha256": "f1f2067bee51c3f885ddeedc7272b56db6043a0ab2c2a21dec1daec9840d9753",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/gui/button_styles.py",
+      "size": 952,
+      "sha256": "841fa1c132b111a5ebd4533df1ed0e16533aae8999760e7f6e6b0d1a555100a2",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/gui/controller.py",
+      "size": 29161,
+      "sha256": "b60c0636bc0d8a92f008ac85dd0d4d1169e29a2026b11f9e852e64bce60b2c0c",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/gui/instrument_panel.py",
+      "size": 3954,
+      "sha256": "39d8be9c4d35c35cf631e822ac16c53c3f1570701393052f2d63860bde81baeb",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/gui/main_window.py",
+      "size": 28160,
+      "sha256": "9524ce6e2325b2934635a40f1c2e750abb8e76be59bc642e6e4a366bc211dcec",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/gui/v3_features.py",
+      "size": 20580,
+      "sha256": "a6f6c79dd3cb4a6335ea26bd452f224ff2d5793fb3a1cad1e96cc4b9a707d09a",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/instruments/__init__.py",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/instruments/base.py",
+      "size": 959,
+      "sha256": "f202bc12ab222c6ec56e45a56f11dd1ab1386929d93b009f0db432a71c079c9f",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/instruments/registry.py",
+      "size": 882,
+      "sha256": "cfdaf2efa4c7a90b9244a4377ac27c4d36a5e5da53b11bc2c6bb169450f675c2",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/instruments/simulated.py",
+      "size": 3954,
+      "sha256": "29f07a2b1908e7431a7ac1fb30975b88e76f020eebc11b863f668b530ad48a8d",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/instruments/thorlabs_adapter.py",
+      "size": 3234,
+      "sha256": "0b2aa042283be29591d5ae2c2f34983e09bb85457a6269fb2abbdb95181bae89",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/instruments/toptica_adapter.py",
+      "size": 4304,
+      "sha256": "441c909c78629e1f0e21fafeb7a22f9e490c4af3094dc7a7827a7b44bdf1a20b",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/local_config.py",
+      "size": 1177,
+      "sha256": "fe176f8f3ad6c1132c4a5a3b063b3ae5b5874c2837b9e00baa462c71fef52b6f",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/storage/__init__.py",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/storage/dataset.py",
+      "size": 3911,
+      "sha256": "d0463408e3dcb920faef2ae0ef6a51e81c5bf1cfbfb46a6b9854cccad2f59186",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/photonlab/storage/history.py",
+      "size": 7357,
+      "sha256": "58f391561b20329de3c59ac3be2272e8ea1c488a5b306dc44ace0baeeba81801",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/power_config.py",
+      "size": 2641,
+      "sha256": "c3d0bdf4abb02660c5ecb738f7d63d1e4778c3a73a0b81d588422aac670355e6",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/README.md",
+      "size": 9119,
+      "sha256": "37613728f85f32fa8b4088ac2860dc1b2ac7cec6a46fd26c403038a6dddd6c49",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/requirements.txt",
+      "size": 120,
+      "sha256": "91db17848f2c12e07ade7ccae5fddc63c072007555a6839ee12353f5d71107da",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/setup.bat",
+      "size": 961,
+      "sha256": "b84292ae8185a9f3f8980874bdaf4e9619f1fc9bfa240912a5c2ff948fbc40fd",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/tests/__init__.py",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/tests/capture_simulated_gui.py",
+      "size": 6220,
+      "sha256": "b336133bfb3835b66e4c8be8da44511e188035ba09e452e79785ce3a8fc50c33",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/tests/test_acquisition.py",
+      "size": 8051,
+      "sha256": "06117dec5998e5c0e9278b418506fa9e7b51248653b95756628d9142ed8c11ae",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/tests/test_driver_contracts.py",
+      "size": 5515,
+      "sha256": "8fcf3ef4b7932db7947a76c2515b947e0cda4256f14db2ade267605aa0405e2b",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/tests/test_gui.py",
+      "size": 14934,
+      "sha256": "2433c0bdb138e8b58f3cfe2f2b86681bc03219706cf50f37cf55a3ea7654e3e9",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/tests/test_science.py",
+      "size": 4244,
+      "sha256": "e2ae96aa4c8f61596aeb0df9c5b397f821baa9ae20b6207a9bb3d60e08bfb0df",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/tests/test_storage.py",
+      "size": 5483,
+      "sha256": "aafe51efd5869d1bdce156d89605d38cf4e40a3ee1e6fe4dfe931a28dca9ef49",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/thorlabs.py",
+      "size": 6356,
+      "sha256": "55f37f2b7bc350426aa759c355d22d8d8b5e324105a7d61f4552931cf8b9c26f",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/update.bat",
+      "size": 118,
+      "sha256": "27d8ea2458848211d45110340760e1ec790499a2a9848352c778d2aad69971cb",
+      "review": "source/document text review"
+    },
+    {
+      "path": "Acquisition/update.ps1",
+      "size": 2517,
+      "sha256": "079a1a0190853759ff232730a74780621de8791abd6925be7d4a164cc26ac9ea",
+      "review": "source/document text review"
+    },
+    {
+      "path": "README.md",
+      "size": 1341,
+      "sha256": "f31dfc1134dc47a1a4a4644b83363e28f4350cd6297f05e85497c40a3eb9bc03",
+      "review": "source/document text review"
+    },
+    {
+      "path": "screenshots/acquisition-simulated.png",
+      "size": 108957,
+      "sha256": "e5f70c2eb496055723d0a155c1b3135e8fb6f39ae459805ed6a585d2279b28f9",
+      "review": "visual synthetic screenshot review"
+    },
+    {
+      "path": "screenshots/completion-simulated.png",
+      "size": 17896,
+      "sha256": "e071a145b58e7493d4c6be818a43114b5891f22975eae2e58c34be3d49f1e398",
+      "review": "visual synthetic screenshot review"
+    },
+    {
+      "path": "screenshots/convergence-simulated.png",
+      "size": 124211,
+      "sha256": "398d274ee3d677ea8f0af4623af6e13fcef0410bfaa411d4e168fd9028aefa93",
+      "review": "visual synthetic screenshot review"
+    },
+    {
+      "path": "screenshots/monitor-simulated.png",
+      "size": 91520,
+      "sha256": "e009ca32112583a33c09ff4fae8a357e1de07431de63451d153fc27020cd9827",
+      "review": "visual synthetic screenshot review"
+    },
+    {
+      "path": "screenshots/start-confirmation-simulated.png",
+      "size": 28958,
+      "sha256": "c24314d8b146a1e694dae2cb3de886345f0291c011beb615720d95937098359d",
+      "review": "visual synthetic screenshot review"
+    },
+    {
+      "path": "TEST_RESULTS.txt",
+      "size": 5991,
+      "sha256": "c4b2f76aa9f3d1517541b15d06ed784f66de12846085a46f3a2c68208273f942",
+      "review": "source/document text review"
+    },
+    {
+      "path": "VALIDATION.md",
+      "size": 1748,
+      "sha256": "f5604f7a32fa6c297285ef6a8114656db8e17d05df5afef128f1c7abf759c057",
+      "review": "source/document text review"
+    }
+  ]
+}

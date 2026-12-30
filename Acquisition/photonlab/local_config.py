@@ -33,3 +33,13 @@ def require_setting(name):
         )
 
     return value
+
+
+def save_preferences(changes):
+    """Merge preferences without replacing existing machine settings."""
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    config = get_config()
+    config.update(changes)
+    temporary = CONFIG_PATH.with_suffix('.json.tmp')
+    temporary.write_text(json.dumps(config, indent=2), encoding='utf-8')
+    temporary.replace(CONFIG_PATH)

@@ -1,0 +1,8 @@
+{
+  "_note": "Illustrative settings only. Not loaded or applied by the GUI at startup.",
+  "power_meter": {
+    "range_mode": "auto",
+    "wavelength_nm": 1550,
+    "averaging_count": 1
+  }
+}

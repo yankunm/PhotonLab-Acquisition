@@ -1,9 +1,11 @@
 ﻿import csv
 import json
+import os
 import re
 import time
 from datetime import datetime
 from pathlib import Path
+from .history import file_hash
 
 
 def timestamp():
@@ -88,6 +90,8 @@ class DatasetStore:
             writer.writerows(
                 zip(*(data[k] for k in keys))
             )
+            file.flush()
+            os.fsync(file.fileno())
 
         return path
 
@@ -109,16 +113,21 @@ class DatasetStore:
         record = json.loads(
             path.read_text(encoding="utf-8")
         )
+        if record.get('status') != 'incomplete' or 'finished_at' in record:
+            raise ValueError('Acquisition already finalized; metadata is immutable')
 
         record["status"] = status
         record["finished_at"] = timestamp()
         record["result"] = details
+        record['schema_version'] = 3
+        record['files'] = {file.name: file_hash(file)
+                           for file in self.folder.glob(f'{acquisition_id}_*.csv')}
 
         temporary = path.with_suffix(".json.tmp")
 
-        temporary.write_text(
-            json.dumps(record, indent=4),
-            encoding="utf-8"
-        )
+        with temporary.open('w', encoding='utf-8') as file:
+            json.dump(record, file, indent=4)
+            file.flush()
+            os.fsync(file.fileno())
 
         temporary.replace(path)

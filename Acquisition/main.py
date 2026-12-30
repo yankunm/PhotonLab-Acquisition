@@ -21,7 +21,7 @@ class PhotonLabWindow(MainWindow):
             event.ignore()
             return
 
-        if self.controller.pending:
+        if self.controller.pending or self.controller.confirming:
             QtWidgets.QMessageBox.warning(
                 self,
                 "Instrument communication",
@@ -32,6 +32,13 @@ class PhotonLabWindow(MainWindow):
             return
 
         self.controller.timer.stop()
+        self.controller.history_timer.stop()
+        self.path_timer.stop()
+        self.clock_timer.stop()
+        if self.preferences.isActive():
+            self.preferences.stop()
+            self.persist_destination()
+        self.controller.shutting_down = True
 
         failed = []
 
@@ -54,6 +61,16 @@ class PhotonLabWindow(MainWindow):
 
 
 def main():
+    simulation_config = None
+    if '--simulate' in sys.argv:
+        import tempfile
+        import json
+        from pathlib import Path
+        from photonlab import local_config
+        simulation_config = tempfile.TemporaryDirectory(prefix='photonlab-simulation-')
+        local_config.CONFIG_DIR = Path(simulation_config.name)
+        local_config.CONFIG_PATH = local_config.CONFIG_DIR / 'acquisition.json'
+        local_config.CONFIG_PATH.write_text(json.dumps({'data_root': str(local_config.CONFIG_DIR / 'data')}), encoding='utf-8')
 
     QtWidgets.QApplication.setAttribute(
         QtCore.Qt.AA_EnableHighDpiScaling, True
@@ -112,6 +129,29 @@ def main():
             border: 1px solid #2868c7;
         }
 
+        QComboBox::drop-down {
+            subcontrol-origin: padding;
+            subcontrol-position: top right;
+            width: 24px;
+            border-left: 1px solid #dce2e9;
+            border-top-right-radius: 6px;
+            border-bottom-right-radius: 6px;
+            background: #edf2f8;
+        }
+        QComboBox QAbstractItemView {
+            background: white;
+            selection-background-color: #e0eaf7;
+            selection-color: #243247;
+            padding: 4px;
+        }
+        QSpinBox::up-button, QDoubleSpinBox::up-button,
+        QSpinBox::down-button, QDoubleSpinBox::down-button {
+            width: 20px;
+            border: none;
+            border-left: 1px solid #dce2e9;
+            background: #edf2f8;
+        }
+
         QPushButton, QToolButton {
             background: #edf2f8;
             color: #34465c;
@@ -165,12 +205,22 @@ def main():
 
     window = PhotonLabWindow()
     controller = ApplicationController(window)
+    if '--simulate' in sys.argv:
+        from photonlab.instruments.simulated import simulated_registry
+        controller.registry = simulated_registry()
+        window.setWindowTitle(window.windowTitle() + ' [SIMULATION — no hardware]')
 
     window.controller = controller
 
     window.show()
+    from photonlab.local_config import CONFIG_PATH
+    if not CONFIG_PATH.exists():
+        QtCore.QTimer.singleShot(0, window.configure_local)
 
-    return app.exec_()
+    result = app.exec_()
+    if simulation_config is not None:
+        simulation_config.cleanup()
+    return result
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 ﻿import csv
 import time
+import os
 from threading import Thread, Event
 
 
@@ -105,6 +106,9 @@ class ContinuousRecorder:
                             next_sample - time.monotonic()
                         )
                     )
+
+                file.flush()
+                os.fsync(file.fileno())
 
         except Exception as exc:
             self.error = str(exc)

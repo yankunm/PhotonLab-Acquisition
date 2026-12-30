@@ -1,21 +1,63 @@
 import os
 from photonlab.local_config import require_setting
 import ctypes as c
+from pathlib import Path
+from photonlab.local_config import get_config
 
 DRIVER_PATH = r"C:\Program Files\IVI Foundation\VISA\Win64\Bin"
 RESOURCE = None
 
 
+def find_driver(configured=None):
+    candidates = [configured, DRIVER_PATH]
+    candidates += os.environ.get('PATH', '').split(os.pathsep)
+    for candidate in candidates:
+        if candidate and (Path(candidate) / 'TLPM_64.dll').is_file():
+            return str(Path(candidate).resolve())
+    raise RuntimeError('TLPM_64.dll not found. Install the 64-bit Thorlabs Optical Power Monitor driver '
+                       'and select its folder in Configuration. TLPMX is a different API and is not substituted.')
+
+
 class PowerMeter:
 
     def __init__(self, resource=RESOURCE):
-        driver_path = require_setting("thorlabs_driver_path")
-        resource = resource or require_setting("thorlabs_resource")
+        driver_path = find_driver(get_config().get('thorlabs_driver_path'))
         self.dll_dir = os.add_dll_directory(driver_path)
         self.lib = c.WinDLL(os.path.join(driver_path, "TLPM_64.dll"))
-        self.resource = resource.encode("ascii") if isinstance(resource, str) else resource
         self.handle = c.c_uint32()
         self.connected = False
+        resource = resource or get_config().get('thorlabs_resource')
+        if not resource:
+            resources = self.discover()
+            if len(resources) != 1:
+                raise RuntimeError(f'Found {len(resources)} power meters. Set thorlabs_resource explicitly in Configuration. '
+                                   'Check USB, vendor driver and whether another application owns the meter.')
+            resource = resources[0]
+        self.resource = resource.encode('ascii') if isinstance(resource, str) else resource
+
+    def discover(self):
+        """TLPM.h resource-manager signatures; no instrument settings written."""
+        count = c.c_uint32()
+        self.check(self.lib.TLPM_findRsrc(self.handle, c.byref(count)), 'Discover resources')
+        resources = []
+        for index in range(count.value):
+            name = c.create_string_buffer(256)
+            self.check(self.lib.TLPM_getRsrcName(self.handle, c.c_uint32(index), name), 'Resource name')
+            resources.append(name.value.decode('ascii'))
+        return resources
+
+    def identities(self):
+        """Read actual identities using documented TLPM.h 256-byte buffers."""
+        instrument = [c.create_string_buffer(256) for _ in range(4)]
+        sensor = [c.create_string_buffer(256) for _ in range(3)]
+        sensor_type, subtype, flags = c.c_int16(), c.c_int16(), c.c_int16()
+        self.check(self.lib.TLPM_identificationQuery(self.handle, *instrument), 'Meter identity')
+        self.check(self.lib.TLPM_getSensorInfo(self.handle, *sensor, c.byref(sensor_type),
+                                             c.byref(subtype), c.byref(flags)), 'Sensor identity')
+        text = lambda value: value.value.decode('utf-8', errors='replace')
+        return {'meter_identity': dict(zip(('manufacturer', 'model', 'serial', 'firmware'), map(text, instrument))),
+                'sensor_identity': dict(name=text(sensor[0]), serial=text(sensor[1]), message=text(sensor[2]),
+                                        type=sensor_type.value, subtype=subtype.value, flags=flags.value)}
 
     def check(self, status, operation):
         if status < 0:
@@ -76,6 +118,8 @@ class PowerMeter:
             except RuntimeError as e:
                 result[name] = {"error": str(e)}
         return result
+
+
 
     def set_autorange(self, enabled):
         self.check(

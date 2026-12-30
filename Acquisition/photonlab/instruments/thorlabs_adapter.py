@@ -54,6 +54,10 @@ class ThorlabsInstrument(Instrument):
             raise RuntimeError("Power meter not connected")
 
         result = self.device.configuration()
+        try:
+            result.update(self.device.identities())
+        except Exception as exc:
+            result['identity_unavailable'] = str(exc)
 
         extra = [
             ("input_filter",
@@ -84,7 +88,7 @@ class ThorlabsInstrument(Instrument):
 
         try:
             apply_power_settings(
-                self.device, {"power_meter": settings}
+                self.device, settings
             )
         finally:
             self.read_settings()

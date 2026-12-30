@@ -12,6 +12,7 @@ from PyQt5 import QtCore, QtWidgets
 
 from .instrument_panel import InstrumentPanel
 from .bridge import EventBridge
+from .v3_features import V3Features
 
 
 class SafeSpinBox(QtWidgets.QSpinBox):
@@ -29,7 +30,7 @@ class SafeComboBox(QtWidgets.QComboBox):
         event.ignore()
 
 
-class MainWindow(QtWidgets.QMainWindow):
+class MainWindow(V3Features, QtWidgets.QMainWindow):
 
     connect_requested = QtCore.pyqtSignal(str)
     disconnect_requested = QtCore.pyqtSignal(str)
@@ -37,11 +38,12 @@ class MainWindow(QtWidgets.QMainWindow):
     start_requested = QtCore.pyqtSignal()
     stop_requested = QtCore.pyqtSignal()
     abort_requested = QtCore.pyqtSignal()
+    preflight_requested = QtCore.pyqtSignal()
 
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle("PhotonLab Acquisition v0.2-dev")
+        self.setWindowTitle("PhotonLab Acquisition v0.3-dev — laboratory validation required")
         self.resize(1450, 900)
 
         self.bridge = EventBridge()
@@ -82,6 +84,7 @@ class MainWindow(QtWidgets.QMainWindow):
         layout.addLayout(instruments, 0)
 
         controls = QtWidgets.QGroupBox("Acquisition")
+        self.controls = controls
         form = QtWidgets.QFormLayout(controls)
 
         self.data_root = Path(get_config()["data_root"])
@@ -155,7 +158,8 @@ class MainWindow(QtWidgets.QMainWindow):
             "TOPTICA Wide Scan",
             "Combined Signal Display",
             "TOPTICA Signal Display",
-            "Thorlabs only"
+            "Thorlabs only",
+            "Monitor Only"
         ])
 
         self.repetitions = SafeSpinBox()
@@ -167,6 +171,7 @@ class MainWindow(QtWidgets.QMainWindow):
         font.setPointSize(14)
         font.setBold(True)
         self.repetitions.setFont(font)
+        self.repetitions.setStyleSheet('font-size: 20px; font-weight: 600; min-height: 28px;')
 
         primary = QtWidgets.QHBoxLayout()
         primary.addWidget(QtWidgets.QLabel("Acquisition mode"))
@@ -290,7 +295,7 @@ class MainWindow(QtWidgets.QMainWindow):
             title="Completed TOPTICA spectra"
         )
         self.spectrum.setLabel(
-            "bottom", "Actual wavelength (nm)", units="nm"
+            "bottom", "Actual wavelength", units="nm"
         )
         self.spectrum.setLabel(
             "left", "Detector voltage", units="V"
@@ -325,6 +330,11 @@ class MainWindow(QtWidgets.QMainWindow):
 
             for axis in ("bottom", "left"):
                 plot.getAxis(axis).enableAutoSIPrefix(False)
+                # pyqtgraph 0.13.7 computes a prefix even when disabling it.
+                # Reset both the displayed unit and tick multiplier explicitly.
+                item = plot.getAxis(axis)
+                item.autoSIPrefixScale = 1.0
+                item.setLabel(item.labelText, units=item.labelUnits, unitPrefix='')
                 plot.getAxis(axis).setPen("#697586")
                 plot.getAxis(axis).setTextPen("#b7c1ce")
 
@@ -333,7 +343,11 @@ class MainWindow(QtWidgets.QMainWindow):
         plots.addWidget(self.spectrum)
         plots.addWidget(self.power_plot)
 
-        layout.addLayout(plots, 1)
+        self.tabs = QtWidgets.QTabWidget()
+        measurement_page = QtWidgets.QWidget()
+        measurement_page.setLayout(plots)
+        self.tabs.addTab(measurement_page, 'Acquisition')
+        layout.addWidget(self.tabs, 1)
 
         self.convergence = QtWidgets.QLabel(
             "Convergence: no completed sweeps"
@@ -352,6 +366,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.set_running(False)
         self.start_button.setEnabled(False)
+        self.build_v3(layout)
 
     def update_mode_fields(self, *args):
         mode = self.mode.currentText()
@@ -377,6 +392,11 @@ class MainWindow(QtWidgets.QMainWindow):
         )
         if label is not None:
             label.setVisible(not wide)
+        if hasattr(self, 'monitor_interval'):
+            self.update_v3_mode()
+            self.duration.setVisible(not wide and mode != 'Monitor Only')
+            if label is not None:
+                label.setVisible(not wide and mode != 'Monitor Only')
 
     def number_box(self, low, high, value, decimals=2):
         box = SafeDoubleSpinBox()
@@ -438,6 +458,13 @@ class MainWindow(QtWidgets.QMainWindow):
         self.path_preview.setText(str(path))
 
     def confirm_start(self):
+        if self.mode.currentText() == 'Monitor Only':
+            self.start_requested.emit()
+            return
+        if not getattr(self, '_preflight_ready', False):
+            self.preflight_requested.emit()
+            return
+        self._preflight_ready = False
         self.supervised.setChecked(False)
         self.update_output_folder()
 
@@ -537,6 +564,18 @@ class MainWindow(QtWidgets.QMainWindow):
                 f"Duration per recording: {self.duration.value():g} s"
             ))
 
+        actual = self.confirmation_snapshot or {}
+        laser = actual.get('toptica', {})
+        if wide:
+            layout.addWidget(QtWidgets.QLabel(
+                f"Actual scan: {laser.get('wide-scan:scan-begin', '?')} → "
+                f"{laser.get('wide-scan:scan-end', '?')} nm | "
+                f"{laser.get('wide-scan:speed', '?')} nm/s"))
+        duration = laser.get('wide-scan:duration') if wide else self.duration.value()
+        estimate = 'unknown' if not isinstance(duration, (int, float)) else (
+            f'{self.repetitions.value() * (duration + (self.settle.value() if wide else 0)):.0f} s + retrieval/saving overhead')
+        layout.addWidget(QtWidgets.QLabel('Estimated duration: ' + estimate))
+
         layout.addWidget(separator())
 
         layout.addWidget(caption("MEASUREMENT DESTINATION"))
@@ -566,6 +605,13 @@ class MainWindow(QtWidgets.QMainWindow):
                 "color: #946200; background: #fff8e6;"
                 "padding: 10px; border-radius: 6px;"
             )
+            layout.addWidget(warning)
+            warning.setText(warning.text() + f'\nCompatible: {self.history_count}; excluded: {self.exclusion_count}. '
+                            'Legacy or ambiguous classification is never inferred. Review Convergence tab exclusions.')
+        if getattr(self, 'compatibility_warning', ''):
+            warning = QtWidgets.QLabel(self.compatibility_warning)
+            warning.setWordWrap(True)
+            warning.setStyleSheet('color: #946200;')
             layout.addWidget(warning)
 
         layout.addWidget(separator())
@@ -611,6 +657,9 @@ class MainWindow(QtWidgets.QMainWindow):
         layout.addLayout(buttons)
 
         if dialog.exec_() == QtWidgets.QDialog.Accepted:
+            if self.confirmation_date != date.today() or self.confirmation_folder != self.folder.text():
+                self.show_error('Date or destination changed during confirmation. Review and Start again.')
+                return
             self.supervised.setChecked(needs_supervision)
 
             try:
@@ -641,9 +690,17 @@ class MainWindow(QtWidgets.QMainWindow):
             widget.setEnabled(not running)
 
         for panel in self.panels.values():
-            panel.setEnabled(not running)
+            for button in (panel.connect_button, panel.disconnect_button, panel.refresh_button):
+                button.setEnabled(not running and (button is panel.connect_button
+                                  if panel.status.text() != 'Connected' else button is not panel.connect_button))
+        if hasattr(self, 'relative_threshold'):
+            for widget in (self.relative_threshold, self.absolute_threshold, self.coverage_threshold,
+                           self.minimum_sweeps, self.roi_enabled, self.roi_low, self.roi_high,
+                           self.monitor_interval):
+                widget.setEnabled(not running)
 
     def show_error(self, message):
+        self.last_error = str(message)
         self.message.setText(str(message))
         self.message.setStyleSheet("color: red;")
 
@@ -665,6 +722,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 )
 
         elif event == "sweep_started":
+            self.progress.setFormat('Current measurement: %p%')
             self.spectrum.enableAutoRange()
             self.power_plot.enableAutoRange()
 
@@ -679,8 +737,12 @@ class MainWindow(QtWidgets.QMainWindow):
                 str(details.get("state-txt", "Scanning"))
             )
             self.progress.setValue(
-                max(0, min(100, int(details.get("progress", 0))))
+                max(0, min(99, int(details.get("progress", 0))))
             )
+
+        elif event == 'processing':
+            self.message.setText(details['message'])
+            self.progress.setFormat('Retrieving / validating / finalizing files')
 
         elif event == "settling_update":
             self.message.setText(
@@ -718,7 +780,7 @@ class MainWindow(QtWidgets.QMainWindow):
             )
 
             self.progress.setValue(
-                min(100, int(
+                min(99, int(
                     100 * details["elapsed_s"]
                     / details["duration_s"]
                 ))
@@ -727,7 +789,7 @@ class MainWindow(QtWidgets.QMainWindow):
         elif event == "sweep_saved":
             self.spectrum.setTitle("Completed TOPTICA spectra")
             self.spectrum.setLabel(
-                "bottom", "Actual wavelength (nm)", units="nm"
+                "bottom", "Actual wavelength", units="nm"
             )
             self.spectrum.setLabel(
                 "left", "Detector voltage", units="V"
